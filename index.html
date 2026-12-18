@@ -1233,8 +1233,8 @@
      ========================================================== */
   :root { --nt-w: 400px; --nt-left: 56px; --nt-gap: 40px; }
   .notes { display: none; }
-  /* 便签栏只在够宽的屏出现（≥1800）：再窄主内容会被挤成一团（1500 实测天气卡叠字） */
-  @media (min-width: 1800px) {
+  /* 便签栏只在够宽的屏出现（≥1700）：再窄主内容会被挤成一团（1500 实测天气卡叠字）；1700–1800 实测可用 */
+  @media (min-width: 1700px) {
     .top, .main, .ruler { padding-left: calc(var(--nt-left) + var(--nt-w) + var(--nt-gap)); }
     .notes { display: flex; }
   }
