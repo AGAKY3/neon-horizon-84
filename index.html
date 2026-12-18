@@ -1224,6 +1224,114 @@
     .index.many a { border-bottom: 1px solid var(--line); }
 
   }
+
+  /* ==========================================================
+     v10.1（样板）左栏便签
+     · 量法：顶端标尺 1 大格 = 40px、1 小格 = 8px。便签从第 2 格起点再右移 2 个小格
+       （left = 40 + 16 = 56px），长 10 大格 = 400px；上下各留 24px（不顶满）。
+     · 其余内容整体右移 56 + 400 + 40（隔 1 大格）= 496px，见下面 @media。
+     ========================================================== */
+  :root { --nt-w: 400px; --nt-left: 56px; --nt-gap: 40px; }
+  .notes { display: none; }
+  /* 便签栏只在够宽的屏出现（≥1800）：再窄主内容会被挤成一团（1500 实测天气卡叠字） */
+  @media (min-width: 1800px) {
+    .top, .main, .ruler { padding-left: calc(var(--nt-left) + var(--nt-w) + var(--nt-gap)); }
+    .notes { display: flex; }
+  }
+  .notes {
+    position: fixed; left: var(--nt-left); top: 24px; bottom: 24px; width: var(--nt-w);
+    z-index: 140; flex-direction: column; text-align: left;
+    /* 只有背景用不透明度（60%）；文字、图标、边框这些照样 100% 不透明 */
+    background:
+      radial-gradient(circle, rgba(255,179,0,.055) 1px, transparent 1.4px) 0 0 / 8px 8px,
+      color-mix(in srgb, var(--bg) 60%, transparent);
+    border: 1px solid var(--line-2);
+    color: var(--ink);
+  }
+  .nt-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px 12px; border-bottom: 1px solid var(--line); }
+  .nt-head-l { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .22em; text-transform: uppercase; }
+  .nt-tick { width: 18px; height: 1px; background: var(--acc); box-shadow: 0 0 8px var(--glow); }
+  .nt-head-r { display: flex; align-items: center; gap: 10px; font-size: var(--fs-label); letter-spacing: .12em; color: var(--acc); }
+  .nt-count { color: var(--acc); }
+  .nt-browse { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .nt-browse[hidden], .nt-editor[hidden] { display: none !important; }
+
+  .nt-bar { display: flex; gap: 8px; padding: 12px 18px 10px; }
+  .nt-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); padding: 0 10px; transition: border-color .18s, background .18s; }
+  .nt-search:focus-within { border-color: var(--acc-line); background: rgba(0, 0, 0, .42); }
+  .nt-search-ico { flex: none; width: 11px; height: 11px; position: relative; }
+  .nt-search-ico::before { content: ""; position: absolute; left: 0; top: 0; width: 7px; height: 7px; border: 1px solid var(--dim); border-radius: 50%; }
+  .nt-search-ico::after { content: ""; position: absolute; right: 0; bottom: 0; width: 5px; height: 1px; background: var(--dim); transform: rotate(45deg); transform-origin: right center; }
+  .nt-search input { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font-family: var(--sans); font-size: var(--fs-body); }
+  .nt-search input::placeholder { color: var(--dim); opacity: .8; }
+  .nt-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .nt-new { flex: none; width: 40px; height: 38px; border: 1px solid var(--acc-line); background: rgba(255,179,0,.08); color: var(--acc); font-family: var(--mono); font-size: 20px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+  .nt-new:hover { background: var(--acc); color: #111; }
+
+  .nt-tabs { display: flex; gap: 16px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+  .nt-tabs button { position: relative; border: 0; background: none; padding: 6px 0 9px; cursor: pointer; color: var(--dim); font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .16em; }
+  .nt-tabs button:hover { color: var(--ink); }
+  .nt-tabs button.on { color: var(--acc); }
+  .nt-tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--acc); }
+  .nt-tabs b { font-weight: 400; margin-left: 4px; }
+
+  .nt-colors { display: flex; align-items: center; gap: 11px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  .nt-colors .lbl, .nt-ed-pal .lbl, .nt-ed-sz .lbl { font-family: var(--mono); font-size: var(--fs-label); color: var(--dim); letter-spacing: .14em; margin-right: 2px; }
+  .nt-sw { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); background: transparent; cursor: pointer; opacity: .6; }
+  .nt-sw:hover { opacity: 1; }
+  .nt-sw.on { background: var(--c); opacity: 1; box-shadow: 0 0 9px color-mix(in srgb, var(--c) 50%, transparent); }
+  .nt-clear { border: 0; background: none; padding: 0; cursor: pointer; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .08em; color: var(--dim); margin-left: auto; }
+  .nt-clear:hover { color: var(--acc); }
+
+  .nt-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 18px 6px; scrollbar-width: thin; scrollbar-color: rgba(255,179,0,.35) transparent; }
+  .nt-card { padding: 13px 0 12px; border-bottom: 1px solid var(--line); cursor: pointer; position: relative; }
+  .nt-card:hover { background: linear-gradient(to right, rgba(255,179,0,.06), transparent 70%); }
+  .nt-card:focus-visible { outline: 1px solid var(--acc-line); outline-offset: 2px; }
+  .nt-card-top { display: flex; align-items: center; gap: 9px; }
+  .nt-dot { flex: none; width: 7px; height: 7px; background: var(--c); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); }
+  .nt-card-title { margin: 0; font-family: var(--sans); font-size: calc(var(--fs-body) + 1px); font-weight: 700; line-height: 1.35; flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+  .nt-card-title.untitled { color: var(--dim); font-weight: 400; }
+  .nt-flag { flex: none; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--acc); }
+  .nt-card-body { margin: 6px 0 0 16px; font-size: calc(var(--fs-body) - 2px); line-height: 1.55; color: var(--dim-2); white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .nt-card-meta { margin: 8px 0 0 16px; font-size: var(--fs-label); color: var(--dim); letter-spacing: .06em; opacity: .8; }
+  .nt-card-acts { display: flex; gap: 8px; margin: 9px 0 0 16px; }
+  .nt-mini { border: 1px solid var(--line-2); background: none; color: var(--dim-2); font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; padding: 4px 10px; cursor: pointer; }
+  .nt-mini:hover { border-color: var(--acc); color: var(--acc); }
+  .nt-trashbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 2px; font-size: var(--fs-label); color: var(--dim); letter-spacing: .08em; }
+  .nt-empty { padding: 40px 4px 0; color: var(--dim); font-size: var(--fs-body); line-height: 1.7; }
+  .nt-empty b { color: var(--ink); font-weight: 400; }
+  .nt-empty small { display: block; margin-top: 8px; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; opacity: .8; }
+
+  .nt-editor { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 10px 18px 0; }
+  .nt-ed-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; }
+  .nt-back { border: 0; background: none; padding: 6px 0; color: var(--dim); font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .14em; cursor: pointer; }
+  .nt-back:hover { color: var(--acc); }
+  .nt-state { font-size: var(--fs-label); letter-spacing: .1em; color: var(--dim); }
+  .nt-state.ok { color: var(--acc); }
+  .nt-title { flex: none; display: block; width: 100%; border: 0; border-bottom: 1px solid var(--line-2); outline: 0; background: none; padding: 10px 0 9px; color: var(--ink); font-family: var(--sans); font-size: clamp(20px, 1.15vw, 26px); font-weight: 700; line-height: 1.35; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .nt-title::placeholder { color: var(--dim); }
+  .nt-body { flex: 1 1 auto; min-height: 120px; overflow-y: auto; border: 0; outline: 0; background: none; padding: 12px 0; color: var(--ink); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .nt-body:empty::before { content: attr(data-placeholder); color: var(--dim); pointer-events: none; }
+  .nt-body { scrollbar-width: thin; scrollbar-color: rgba(255,179,0,.35) transparent; }
+  /* 选区字号：3 档，落成 span[data-sz]，用绝对字号防止嵌套时 em 连乘 */
+  .nt-body [data-sz="s"], .nt-card-body [data-sz="s"] { font-size: calc(var(--fs-body) * .82); }
+  .nt-body [data-sz="m"], .nt-card-body [data-sz="m"] { font-size: var(--fs-body); }
+  .nt-body [data-sz="b"], .nt-card-body [data-sz="b"] { font-size: calc(var(--fs-body) * 1.32); }
+  .nt-ed-sz { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 0 10px; }
+  .nt-ed-sz button { min-width: 30px; height: 26px; padding: 0 8px; border: 1px solid var(--line-2); background: none; color: var(--dim-2); font-family: var(--sans); cursor: pointer; }
+  .nt-ed-sz button[data-sz="s"] { font-size: 12px; }
+  .nt-ed-sz button[data-sz="m"] { font-size: 15px; }
+  .nt-ed-sz button[data-sz="b"] { font-size: 19px; }
+  .nt-ed-sz button:hover { border-color: var(--acc-line); color: var(--acc); }
+  .nt-sz-hint { margin-left: auto; font-size: var(--fs-label); color: var(--dim); letter-spacing: .04em; }
+  .nt-ed-pal { flex: none; display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .nt-ed-meta { flex: none; font-size: var(--fs-label); letter-spacing: .06em; color: var(--dim); padding: 0 0 10px; }
+  .nt-ed-actions { flex: none; display: flex; gap: 8px; padding: 0 0 14px; }
+  .nt-ed-actions button { flex: 1 1 0; border: 1px solid var(--line-2); background: none; padding: 8px 0; color: var(--dim-2); font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .12em; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+  .nt-ed-actions button:hover { border-color: var(--acc-line); color: var(--ink); }
+  .nt-ed-actions button.on { border-color: var(--acc); color: var(--acc); background: rgba(255,179,0,.07); }
+  .nt-ed-actions button.del:hover { border-color: #F08A9B; color: #F08A9B; }
+  .nt-foot { flex: none; display: flex; justify-content: space-between; gap: 10px; padding: 9px 18px; border-top: 1px solid var(--line); font-size: var(--fs-label); letter-spacing: .14em; color: var(--dim); }
 </style>
 </head>
 <body data-page="1">
@@ -1254,6 +1362,58 @@
 <div class="spine" aria-hidden="true">
   <span><b>NEON HORIZON 84</b> &nbsp;—&nbsp; 84 号台 &nbsp;—&nbsp; 1984 / 2026</span>
 </div>
+
+<!-- v10.1 样板 · 左侧便签栏（宽 400 = 顶端标尺第 2 格起 10 格；与主内容隔 1 格 = 40px） -->
+<aside class="notes" id="notes" aria-label="便签">
+  <header class="nt-head">
+    <div class="nt-head-l"><span class="nt-tick"></span>便签 / NOTES</div>
+    <div class="nt-head-r mono"><span class="nt-count" id="ntCount">00</span></div>
+  </header>
+
+  <div class="nt-browse" id="ntBrowse">
+    <div class="nt-bar">
+      <label class="nt-search">
+        <span class="nt-search-ico" aria-hidden="true"></span>
+        <input id="ntSearch" type="search" placeholder="快速查找…" autocomplete="off" spellcheck="false" aria-label="查找便签">
+      </label>
+      <button class="nt-new" id="ntNew" type="button" title="新建便签" aria-label="新建便签">＋</button>
+    </div>
+    <nav class="nt-tabs" id="ntTabs" aria-label="便签分类">
+      <button type="button" data-view="all" class="on">全部</button>
+      <button type="button" data-view="pin">置顶</button>
+      <button type="button" data-view="fav">收藏</button>
+      <button type="button" data-view="trash">回收站<b id="ntTrashCount"></b></button>
+    </nav>
+    <div class="nt-colors" id="ntColors" aria-label="按颜色筛选"></div>
+    <div class="nt-list" id="ntList"></div>
+  </div>
+
+  <section class="nt-editor" id="ntEditor" hidden aria-label="编辑便签">
+    <div class="nt-ed-top">
+      <button class="nt-back" id="ntBack" type="button">← 列表</button>
+      <span class="nt-state mono" id="ntEdState">已保存</span>
+    </div>
+    <textarea class="nt-title" id="ntTitle" rows="1" placeholder="标题（可选）" autocomplete="off"></textarea>
+    <div class="nt-body" id="ntBody" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-placeholder="写点什么…"></div>
+    <div class="nt-ed-pal" id="ntEdColors"></div>
+    <div class="nt-ed-sz" id="ntEdSize" role="group" aria-label="选中文字的字号">
+      <span class="lbl">字号</span>
+      <button type="button" data-sz="s" title="小">小</button>
+      <button type="button" data-sz="m" title="中（默认）">中</button>
+      <button type="button" data-sz="b" title="大">大</button>
+      <span class="nt-sz-hint mono">选中正文再点</span>
+    </div>
+    <div class="nt-ed-meta mono" id="ntMeta"></div>
+    <div class="nt-ed-actions">
+      <button type="button" id="ntPin">置顶</button>
+      <button type="button" id="ntFav">收藏</button>
+      <button type="button" id="ntAnchor" title="下次打开网页时在便签区直接展开这条">锚定</button>
+      <button type="button" id="ntDel" class="del">删除</button>
+    </div>
+  </section>
+
+  <footer class="nt-foot mono"><span>本地存储 / LOCAL ONLY</span><span>AUTO-SAVE</span></footer>
+</aside>
 
 <div class="deck" id="deck">
 
@@ -2156,7 +2316,7 @@
   /* ---------- 快捷键 ---------- */
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
     if (e.key === "/" && !typing) { e.preventDefault(); q.focus(); q.select(); return; }
     if (typing) return;
     if (e.key === "PageDown") { e.preventDefault(); if (!scrollPage(1)) turn(1); return; }
@@ -2576,7 +2736,7 @@
     /* 先给能滚的容器（页面本身 / 列表），滚到头才轮到翻页 */
     if (scrollableUnder(e.target, e.deltaY)) return;
     /* 站点/列表区域里滚不动就停住，永远不翻页 */
-    if (e.target && e.target.closest && e.target.closest(".index, .index-head, .tile-add, .lists, .vault")) return;
+    if (e.target && e.target.closest && e.target.closest(".index, .index-head, .tile-add, .lists, .vault, .notes")) return;
     turn(e.deltaY > 0 ? 1 : -1);
   }, { passive: true });
 
@@ -2622,6 +2782,492 @@
     setInterval(tick, 150);
     document.addEventListener("visibilitychange", tick);
     addEventListener("focus", tick);
+  })();
+
+  /* ==========================================================
+     v10.1（样板）便签：快速新建 / 编辑 / 自动保存 / 查找 /
+     颜色分类 / 置顶 / 收藏 / 删除 → 回收站。
+     全部存在 localStorage「nh84:notes」，不上传。
+     ========================================================== */
+  (function notesBoard() {
+    const root = $("#notes");
+    if (!root) return;
+
+    const NT_COLORS = [
+      { k: "amber",  label: "琥珀", c: "#FFB300" },
+      { k: "teal",   label: "青",   c: "#5FD3C4" },
+      { k: "rose",   label: "玫",   c: "#F08A9B" },
+      { k: "violet", label: "紫",   c: "#B49CFF" },
+      { k: "green",  label: "绿",   c: "#9AD06E" }
+    ];
+    const col = (k) => NT_COLORS.find((c) => c.k === k) || NT_COLORS[0];
+
+    const escHtml = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const plainToHtml = (t) => escHtml(t).replace(/\n/g, "<br>");
+    /* 把 contenteditable 产生的 HTML 收敛成：纯文字 + <br> + <span data-sz="s|m|b"> */
+    function cleanBody(html) {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      const walk = (node) => {
+        let out = "";
+        for (const c of node.childNodes) {
+          if (c.nodeType === 3) { out += escHtml(c.nodeValue).replace(/\n/g, "<br>"); continue; }
+          if (c.nodeName === "BR") { out += "<br>"; continue; }
+          if (c.nodeType !== 1) continue;
+          const sz = c.nodeName === "SPAN" ? (c.getAttribute("data-sz") || "") : "";
+          if (sz === "s" || sz === "m" || sz === "b") out += '<span data-sz="' + sz + '">' + walk(c) + "</span>";
+          else if (/^(DIV|P)$/.test(c.nodeName)) { if (out && !out.endsWith("<br>")) out += "<br>"; out += walk(c); }
+          else out += walk(c);
+        }
+        return out;
+      };
+      return walk(box);
+    }
+    function htmlToText(html) {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      box.querySelectorAll("br").forEach((b) => b.replaceWith("\n"));
+      return box.textContent;
+    }
+
+    let notes = store.get("notes", []);
+    if (!Array.isArray(notes)) notes = [];
+    notes = notes.filter((n) => n && n.id).map((n) => ({
+      id: String(n.id),
+      title: typeof n.title === "string" ? n.title : "",
+      body: typeof n.body === "string" ? n.body : "",
+      bodyHtml: typeof n.bodyHtml === "string" ? n.bodyHtml : plainToHtml(typeof n.body === "string" ? n.body : ""),
+      color: col(n.color).k,
+      pinned: !!n.pinned,
+      anchored: !!n.anchored,
+      fav: !!n.fav,
+      created: +n.created || Date.now(),
+      updated: +n.updated || +n.created || Date.now(),
+      deleted: !!n.deleted,
+      deletedAt: +n.deletedAt || 0
+    }));
+
+    const $n = (s) => root.querySelector(s);
+    const ui = {
+      browse: $n("#ntBrowse"), list: $n("#ntList"), tabs: $n("#ntTabs"),
+      colors: $n("#ntColors"), search: $n("#ntSearch"), add: $n("#ntNew"),
+      editor: $n("#ntEditor"), back: $n("#ntBack"), title: $n("#ntTitle"),
+      body: $n("#ntBody"), edColors: $n("#ntEdColors"), meta: $n("#ntMeta"),
+      pin: $n("#ntPin"), fav: $n("#ntFav"), anchor: $n("#ntAnchor"), del: $n("#ntDel"),
+      state: $n("#ntEdState"), count: $n("#ntCount"), trashCount: $n("#ntTrashCount"),
+      sizeBtns: $n("#ntEdSize")
+    };
+
+    let view = "all", colorSel = "", query = "", editing = null, saveT = 0;
+    const fresh = new Set();
+
+    function autoTitle() {
+      ui.title.style.height = "auto";
+      ui.title.style.height = ui.title.scrollHeight + "px";
+    }
+
+    /* 选中正文里的字 → 点 小/中/大 → execCommand('fontSize') 包一层 <font size> → 归一成 span[data-sz] */
+    /* 选区改字号：不用 execCommand —— 跨多个节点时 Chromium 的 fontSize 会漏段。
+       改成把正文摊平成「字符 + 字号」模型，改选区，再重建 HTML + 还原选区。 */
+    function flatModel() {
+      const arr = [];
+      (function walk(node, sz) {
+        for (const c of node.childNodes) {
+          if (c.nodeType === 3) { for (const ch of c.nodeValue) arr.push({ ch, sz: ch === "\n" ? null : sz }); }
+          else if (c.nodeName === "BR") arr.push({ ch: "\n", sz: null });
+          else if (c.nodeType === 1) {
+            const ds = c.nodeName === "SPAN" ? (c.getAttribute("data-sz") || "") : "";
+            walk(c, /^[smb]$/.test(ds) ? ds : sz);
+          }
+        }
+      })(ui.body, null);
+      return arr;
+    }
+    function flatPoints(total) {
+      const pts = []; let tail = null;
+      (function walk(node) {
+        for (const c of node.childNodes) {
+          if (c.nodeType === 3) {
+            for (let i = 0; i < c.nodeValue.length; i++) pts.push({ node: c, offset: i });
+            tail = { node: c, offset: c.nodeValue.length };
+          } else if (c.nodeName === "BR") {
+            const i = Array.prototype.indexOf.call(node.childNodes, c);
+            pts.push({ node, offset: i });
+            tail = { node, offset: i + 1 };
+          } else if (c.nodeType === 1) walk(c);
+        }
+      })(ui.body);
+      return { pts, tail };
+    }
+    function flatOffsetOf(container, offset) {
+      const r = document.createRange();
+      r.selectNodeContents(ui.body);
+      r.setEnd(container, offset);
+      const frag = r.cloneContents();
+      const w = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      let n = 0, node;
+      while ((node = w.nextNode())) {
+        if (node.nodeType === 3) n += node.nodeValue.length;
+        else if (node.nodeName === "BR") n += 1;
+      }
+      return n;
+    }
+    function renderModel(arr) {
+      let html = "", buf = "", sz = null;
+      const flush = () => {
+        if (!buf) return;
+        html += sz ? '<span data-sz="' + sz + '">' + escHtml(buf) + "</span>" : escHtml(buf);
+        buf = "";
+      };
+      for (const it of arr) {
+        if (it.ch === "\n") { flush(); html += "<br>"; sz = null; continue; }
+        if (it.sz !== sz) { flush(); sz = it.sz; }
+        buf += it.ch;
+      }
+      flush();
+      return html;
+    }
+    function applySize(key) {
+      const sel = getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const r = sel.getRangeAt(0);
+      if (r.collapsed || !ui.body.contains(r.commonAncestorContainer)) {
+        say("先在正文里选中要改的字");
+        return;
+      }
+      const start = flatOffsetOf(r.startContainer, r.startOffset);
+      const end = flatOffsetOf(r.endContainer, r.endOffset);
+      if (end <= start) return;
+      const arr = flatModel();
+      for (let i = start; i < end && i < arr.length; i++) if (arr[i].ch !== "\n") arr[i].sz = key;
+      ui.body.innerHTML = renderModel(arr);
+      const { pts, tail } = flatPoints();
+      const s = pts[start] || tail;
+      const e = end >= pts.length ? tail : pts[end];
+      if (s && e) {
+        const nr = document.createRange();
+        nr.setStart(s.node, s.offset);
+        nr.setEnd(e.node, e.offset);
+        sel.removeAllRanges(); sel.addRange(nr);
+      }
+      ui.body.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    const save = () => store.set("notes", notes);
+    const stamp = (ts) => {
+      const d = new Date(ts);
+      return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    };
+    const uid = () => "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const mk = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+
+    function counts() {
+      ui.count.textContent = pad(notes.filter((n) => !n.deleted).length);
+      const tr = notes.filter((n) => n.deleted).length;
+      ui.trashCount.textContent = tr ? String(tr) : "";
+    }
+
+    function syncTabs() {
+      ui.tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+    }
+
+    function renderColors() {
+      ui.colors.replaceChildren();
+      ui.colors.append(mk("span", "lbl", "颜色"));
+      NT_COLORS.forEach((c) => {
+        const b = mk("button", "nt-sw" + (colorSel === c.k ? " on" : ""));
+        b.type = "button"; b.title = c.label; b.style.setProperty("--c", c.c);
+        b.setAttribute("aria-label", c.label);
+        b.addEventListener("click", () => {
+          colorSel = colorSel === c.k ? "" : c.k;
+          renderColors(); renderList();
+        });
+        ui.colors.append(b);
+      });
+      if (colorSel) {
+        const x = mk("button", "nt-clear", "清除 ×");
+        x.type = "button";
+        x.addEventListener("click", () => { colorSel = ""; renderColors(); renderList(); });
+        ui.colors.append(x);
+      }
+    }
+
+    function visibleNotes() {
+      let list = notes.filter((n) => (view === "trash" ? n.deleted : !n.deleted));
+      if (view === "pin") list = list.filter((n) => n.pinned);
+      if (view === "fav") list = list.filter((n) => n.fav);
+      if (colorSel) list = list.filter((n) => n.color === colorSel);
+      if (query) list = list.filter((n) => ((n.title || "") + "\n" + (n.body || "")).toLowerCase().includes(query));
+      return list.slice().sort((a, b) => {
+        if (view === "trash") return (b.deletedAt || 0) - (a.deletedAt || 0);
+        return (Number(b.pinned) - Number(a.pinned)) || (b.updated - a.updated);
+      });
+    }
+
+    function renderList() {
+      counts();
+      const list = visibleNotes();
+      ui.list.replaceChildren();
+
+      if (view === "trash" && list.length) {
+        const bar = mk("div", "nt-trashbar mono");
+        bar.append(mk("span", null, "回收站 · 可恢复"));
+        const clear = mk("button", "nt-mini", "清空");
+        clear.type = "button";
+        clear.addEventListener("click", () => {
+          if (!confirm("清空回收站？删掉就找不回了。")) return;
+          notes = notes.filter((n) => !n.deleted);
+          save(); renderList(); say("回收站已清空");
+        });
+        bar.append(clear);
+        ui.list.append(bar);
+      }
+
+      if (!list.length) {
+        const e = mk("div", "nt-empty");
+        if (view === "trash") e.textContent = "回收站是空的。";
+        else if (query) e.textContent = "没找到匹配的便签。";
+        else if (view === "pin") e.textContent = "还没有置顶的便签。";
+        else if (view === "fav") e.textContent = "还没有收藏的便签。";
+        else {
+          e.append(mk("b", null, "还没有便签。"));
+          e.append(document.createTextNode(" 点右上角 ＋ 新建 —— 写下就会自动保存。"));
+          e.append(mk("small", "mono", "只存这台机器 · localStorage"));
+        }
+        ui.list.append(e);
+        return;
+      }
+
+      for (const n of list) {
+        const c = col(n.color);
+        const card = mk("article", "nt-card");
+        card.dataset.id = n.id;
+        card.style.setProperty("--c", c.c);
+
+        const top = mk("div", "nt-card-top");
+        top.append(mk("i", "nt-dot"));
+        const hasTitle = !!(n.title || "").trim();
+        top.append(mk("h3", "nt-card-title" + (hasTitle ? "" : " untitled"), hasTitle ? n.title.trim() : "无标题"));
+        if (n.pinned && view !== "trash") top.append(mk("span", "nt-flag", "置顶"));
+        if (n.fav && view !== "trash") top.append(mk("span", "nt-flag", "★"));
+        if (n.anchored && view !== "trash") top.append(mk("span", "nt-flag", "锚定"));
+        card.append(top);
+
+        const bodyText = (n.body || "").trim();
+        if (bodyText) {
+          const p = mk("p", "nt-card-body");
+          p.innerHTML = cleanBody(n.bodyHtml || "");
+          card.append(p);
+        }
+        card.append(mk("div", "nt-card-meta mono", "建 " + stamp(n.created) + " · 改 " + stamp(n.updated)));
+
+        if (view === "trash") {
+          const acts = mk("div", "nt-card-acts");
+          const r = mk("button", "nt-mini", "恢复");
+          r.type = "button";
+          r.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            n.deleted = false; n.deletedAt = 0; save(); renderList(); say("已恢复");
+          });
+          const d = mk("button", "nt-mini", "彻底删除");
+          d.type = "button";
+          d.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (!confirm("彻底删除这条便签？")) return;
+            notes = notes.filter((x) => x.id !== n.id);
+            save(); renderList();
+          });
+          acts.append(r, d);
+          card.append(acts);
+        } else {
+          card.tabIndex = 0;
+          card.addEventListener("click", () => openEditor(n.id));
+          card.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); openEditor(n.id); }
+          });
+        }
+        ui.list.append(card);
+      }
+    }
+
+    /* ---------- 编辑器 ---------- */
+    const currentNote = () => notes.find((x) => x.id === editing);
+
+    function renderEdColors(n) {
+      ui.edColors.replaceChildren();
+      ui.edColors.append(mk("span", "lbl", "底色"));
+      NT_COLORS.forEach((c) => {
+        const b = mk("button", "nt-sw" + (n.color === c.k ? " on" : ""));
+        b.type = "button"; b.title = c.label; b.style.setProperty("--c", c.c);
+        b.setAttribute("aria-label", c.label);
+        b.addEventListener("click", () => { n.color = c.k; save(); renderEdColors(n); });
+        ui.edColors.append(b);
+      });
+    }
+
+    function paintEditor(n) {
+      ui.pin.classList.toggle("on", !!n.pinned);
+      ui.pin.setAttribute("aria-pressed", String(!!n.pinned));
+      ui.pin.textContent = n.pinned ? "已置顶" : "置顶";
+      ui.fav.classList.toggle("on", !!n.fav);
+      ui.fav.setAttribute("aria-pressed", String(!!n.fav));
+      ui.fav.textContent = n.fav ? "已收藏 ★" : "收藏";
+      ui.anchor.classList.toggle("on", !!n.anchored);
+      ui.anchor.setAttribute("aria-pressed", String(!!n.anchored));
+      ui.anchor.textContent = n.anchored ? "已锚定" : "锚定";
+      ui.meta.textContent = "创建 " + stamp(n.created) + "　修改 " + stamp(n.updated);
+    }
+
+    function openEditor(id) {
+      const n = notes.find((x) => x.id === id);
+      if (!n) return;
+      editing = id;
+      ui.title.value = n.title;
+      ui.body.innerHTML = n.bodyHtml || "";
+      renderEdColors(n);
+      paintEditor(n);
+      ui.state.textContent = "已保存";
+      ui.state.classList.remove("ok");
+      ui.browse.hidden = true;
+      ui.editor.hidden = false;
+      autoTitle();
+      if (fresh.has(id)) ui.title.focus();
+      else {
+        ui.body.focus();
+        const r = document.createRange();
+        r.selectNodeContents(ui.body);
+        r.collapse(false);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      }
+    }
+
+    function onInput() {
+      if (!editing) return;
+      const n = currentNote();
+      if (!n) return;
+      const html = cleanBody(ui.body.innerHTML);
+      if (n.title === ui.title.value && n.bodyHtml === html) return;
+      n.title = ui.title.value;
+      n.bodyHtml = html;
+      n.body = htmlToText(html);
+      n.updated = Date.now();
+      if (n.title.trim() || n.body.trim()) fresh.delete(n.id);
+      ui.state.textContent = "编辑中…";
+      ui.state.classList.remove("ok");
+      clearTimeout(saveT);
+      saveT = setTimeout(() => {
+        save();
+        paintEditor(n);
+        const d = new Date();
+        ui.state.textContent = "已保存 " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        ui.state.classList.add("ok");
+      }, 350);
+    }
+
+    function closeEditor() {
+      if (!editing) return;
+      clearTimeout(saveT);
+      const n = currentNote();
+      if (n) {
+        n.title = ui.title.value;
+        n.bodyHtml = cleanBody(ui.body.innerHTML);
+        n.body = htmlToText(n.bodyHtml);
+        if (fresh.has(n.id) && !n.title.trim() && !n.body.trim()) {
+          notes = notes.filter((x) => x.id !== n.id);
+          fresh.delete(n.id);
+        }
+      }
+      editing = null;
+      save();
+      ui.editor.hidden = true;
+      ui.browse.hidden = false;
+      renderList();
+    }
+
+    function newNote() {
+      const now = Date.now();
+      const n = { id: uid(), title: "", body: "", bodyHtml: "", color: colorSel || "amber", pinned: false, fav: false, anchored: false, created: now, updated: now, deleted: false, deletedAt: 0 };
+      notes.unshift(n);
+      fresh.add(n.id);
+      save();
+      if (view !== "all") { view = "all"; syncTabs(); }
+      counts();
+      openEditor(n.id);
+    }
+
+    ui.add.addEventListener("click", newNote);
+    ui.back.addEventListener("click", closeEditor);
+    ui.title.addEventListener("input", onInput);
+    ui.title.addEventListener("input", autoTitle);
+    ui.body.addEventListener("input", onInput);
+    /* contenteditable：回车插 <br>，粘贴只要纯文字 */
+    ui.body.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); document.execCommand("insertLineBreak"); }
+    });
+    ui.body.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const t = (e.clipboardData || window.clipboardData).getData("text/plain");
+      document.execCommand("insertText", false, t);
+    });
+    /* 点字号按钮别把选区弄丢（mousedown 默认会让 contenteditable 失焦） */
+    ui.sizeBtns.addEventListener("mousedown", (e) => e.preventDefault());
+    ui.sizeBtns.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-sz]");
+      if (b) applySize(b.dataset.sz);
+    });
+    try { document.execCommand("defaultParagraphSeparator", false, "br"); } catch (e) {}
+    ui.search.addEventListener("input", () => { query = ui.search.value.trim().toLowerCase(); renderList(); });
+    ui.tabs.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-view]");
+      if (!b) return;
+      view = b.dataset.view;
+      syncTabs();
+      renderList();
+    });
+    ui.pin.addEventListener("click", () => {
+      const n = currentNote(); if (!n) return;
+      n.pinned = !n.pinned; save(); paintEditor(n);
+    });
+    ui.fav.addEventListener("click", () => {
+      const n = currentNote(); if (!n) return;
+      n.fav = !n.fav; save(); paintEditor(n);
+    });
+    ui.anchor.addEventListener("click", () => {
+      const n = currentNote(); if (!n) return;
+      const next = !n.anchored;
+      notes.forEach((x) => { x.anchored = false; });
+      n.anchored = next;
+      save(); paintEditor(n);
+      say(next ? "已锚定 · 下次打开直接在便签区展开" : "已取消锚定");
+    });
+    ui.del.addEventListener("click", () => {
+      const n = currentNote(); if (!n) return;
+      n.deleted = true; n.deletedAt = Date.now();
+      n.anchored = false;
+      fresh.delete(n.id); editing = null;
+      clearTimeout(saveT); save();
+      ui.editor.hidden = true; ui.browse.hidden = false;
+      renderList();
+      say("已移入回收站");
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !ui.editor.hidden) { e.preventDefault(); e.stopPropagation(); closeEditor(); }
+    });
+
+    renderColors();
+    syncTabs();
+    renderList();
+
+    /* 锚定：下次打开网页时，直接在便签区展开这条（只认一条） */
+    const anchoredNote = notes.find((x) => x.anchored && !x.deleted);
+    if (anchoredNote) openEditor(anchoredNote.id);
   })();
 
   q.focus({ preventScroll: true });
