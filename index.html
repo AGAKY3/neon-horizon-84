@@ -744,20 +744,20 @@
     max-height: 34vh; overflow-y: auto; overflow-x: hidden;
   }
   /* 站点列表的滚动条＝刻度尺（同页面右缘那一套） */
-  .index::-webkit-scrollbar, #p2sites::-webkit-scrollbar, .page-2 .main::-webkit-scrollbar { width: 13px; height: 13px; }
-  .index::-webkit-scrollbar-track, #p2sites::-webkit-scrollbar-track, .page-2 .main::-webkit-scrollbar-track {
+  .index::-webkit-scrollbar { width: 13px; height: 13px; }
+  .index::-webkit-scrollbar-track {
     background:
       repeating-linear-gradient(to bottom, var(--dim) 0 1px, transparent 1px 40px) right top / 10px 100% no-repeat,
       repeating-linear-gradient(to bottom, var(--line-2) 0 1px, transparent 1px 8px) right top / 5px 100% no-repeat,
       linear-gradient(to right, transparent 0 12px, var(--line-2) 12px) right top / 100% 100% no-repeat;
   }
-  .index::-webkit-scrollbar-thumb, #p2sites::-webkit-scrollbar-thumb, .page-2 .main::-webkit-scrollbar-thumb {
+  .index::-webkit-scrollbar-thumb {
     background-color: color-mix(in srgb, var(--acc) 62%, transparent);
     border-right: 8px solid transparent;
     background-clip: content-box;
   }
-  .index:hover::-webkit-scrollbar-thumb, #p2sites:hover::-webkit-scrollbar-thumb, .page-2 .main:hover::-webkit-scrollbar-thumb { background-color: var(--acc); }
-  .index::-webkit-scrollbar-corner, #p2sites::-webkit-scrollbar-corner, .page-2 .main::-webkit-scrollbar-corner { background: transparent; }
+  .index:hover::-webkit-scrollbar-thumb { background-color: var(--acc); }
+  .index::-webkit-scrollbar-corner { background: transparent; }
   .index.scrolls {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent);
     mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 22px), transparent);
@@ -916,80 +916,88 @@
   .hud button:hover { color: var(--acc); }
   .hud button[aria-pressed="true"] { color: var(--acc); }
 
-  /* ---------- 第二页版式 ---------- */
-  .grid2 {
-    width: 100%; max-width: var(--w-max); margin: 0 auto; padding: 0 var(--pad);
-    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter);
-    align-items: start;
+  /* ==========================================================
+     第二页 · 导图 / MIND MAP（v12.0 重做，替代原来的「关于」页）
+     ========================================================== */
+  .page-2 .main {
+    padding-top: clamp(10px, 2vh, 24px);
+    justify-content: flex-start;
+    overflow: hidden;
   }
-  .grid2 .eyebrow { grid-column: 1 / span 6; grid-row: 1; align-items: center; }
+  .mm {
+    flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--w-max);
+    margin: 0 auto; padding: 0 var(--pad);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .mm-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mm-head .eyebrow { align-items: center; }
+  .mm-head-r { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .14em; color: var(--acc); }
+  .mm-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mm-btn { border: 1px solid var(--line-2); background: none; color: var(--dim-2); font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .1em; padding: 7px 10px; cursor: pointer; line-height: 1.15; white-space: nowrap; }
+  .mm-btn:hover { border-color: var(--acc-line); color: var(--acc); }
+  .mm-btn.acc { border-color: var(--acc-line); color: var(--acc); }
+  .mm-btn:disabled { opacity: .3; cursor: default; }
+  .mm-sp { flex: 1 1 auto; }
+  .mm-zoom { font-family: var(--mono); font-size: var(--fs-label); color: var(--dim); min-width: 3.6em; text-align: center; }
+  .mm-mapsw { position: relative; }
+  .mm-mapname { color: var(--ink); max-width: 30ch; overflow: hidden; text-overflow: ellipsis; }
+  .mm-mapname::after { content: " ▾"; color: var(--acc); }
+  .mm-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 40; min-width: 280px; max-width: 420px; max-height: min(56vh, 420px); overflow-y: auto; background: color-mix(in srgb, var(--bg) 94%, transparent); border: 1px solid var(--line-2); box-shadow: 0 12px 44px rgba(0,0,0,.55); }
+  .mm-menu[hidden] { display: none; }
+  .mm-mi { display: flex; align-items: center; gap: 4px; padding: 0 6px; }
+  .mm-mi + .mm-mi { border-top: 1px solid var(--line); }
+  .mm-mname { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; cursor: pointer; padding: 9px 6px; color: var(--dim-2); font-family: var(--sans); font-size: var(--fs-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mm-mname:hover, .mm-mname.on { color: var(--acc); }
+  .mm-mmini { flex: none; border: 1px solid var(--line); background: none; color: var(--dim); font-family: var(--mono); font-size: var(--fs-label); padding: 3px 6px; cursor: pointer; }
+  .mm-mmini:hover { border-color: var(--acc-line); color: var(--acc); }
+  .mm-menu-foot { border-top: 1px solid var(--line); padding: 8px 8px 4px; display: flex; gap: 6px; }
 
-  .headline {
-    grid-column: 1 / span 7; grid-row: 2;
-    margin: 18px 0 0;
-    font-size: clamp(44px, 5.4vw, 148px);
-    line-height: .98;
-    letter-spacing: -.045em;
-    font-weight: 700;
-  }
-  .headline .em { color: var(--acc); }
+  .mm-canvas { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; border: 1px solid var(--line-2); cursor: grab; user-select: none; touch-action: none; }
+  .mm-canvas.dragging { cursor: grabbing; }
+  .mm-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .mm-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .mm-links path { fill: none; stroke: var(--acc); stroke-opacity: .5; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+  .mm-links path.ref { stroke-dasharray: 4 4; }
+  .mm-node { position: absolute; display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 280px; padding: 7px 11px; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--ink); font-family: var(--sans); font-size: calc(var(--fs-body) - 1px); line-height: 1.3; cursor: pointer; white-space: normal; }
+  .mm-node:hover { border-color: var(--acc-line); }
+  .mm-node.sel { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc-line), 0 0 22px rgba(255,179,0,.14); }
+  .mm-node .mm-t { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .mm-node.mm-root { font-weight: 700; font-size: var(--fs-body); padding-left: 15px; }
+  .mm-node.mm-root::before { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: 3px; background: var(--acc); box-shadow: 0 0 10px var(--glow); }
+  .mm-node.ref { display: block; padding: 8px 12px; width: max-content; max-width: 320px; border-style: dashed; }
+  .mm-ref-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mm-ref-body { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: calc(var(--fs-body) - 3px); line-height: 1.55; color: var(--dim-2); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .mm-node.missing { color: var(--dim); border-color: var(--line); }
+  .mm-node.missing .mm-tag { color: var(--dim); }
+  .mm-dot { flex: none; width: 6px; height: 6px; background: var(--mc, var(--acc)); }
+  .mm-tag { flex: none; font-family: var(--mono); font-size: var(--fs-label); color: var(--acc); border-left: 1px solid var(--line); padding-left: 5px; line-height: 1; }
+  .mm-fold { position: absolute; right: -24px; top: 50%; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid var(--acc-line); background: var(--bg); color: var(--acc); font-family: var(--mono); font-size: var(--fs-label); line-height: 1.1; cursor: pointer; }
+  .mm-fold:hover { background: var(--acc); color: #111; }
+  .mm-marquee { position: absolute; z-index: 4; border: 1px solid var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); pointer-events: none; }
+  .mm-node.editing { outline: 1px solid var(--acc); }
+  .mm-input { border: 0; outline: 0; background: none; color: var(--ink); font: inherit; padding: 0; margin: 0; max-width: 230px; }
 
-  .brief {
-    grid-column: 1 / span 6; grid-row: 3;
-    margin: clamp(18px, 2.4vh, 32px) 0 0;
-    max-width: 42ch;
-    font-size: var(--fs-body);
-    line-height: 2.0;
-    color: var(--dim-2);
-  }
-  .typo { grid-column: 1 / span 6; grid-row: 4; margin: clamp(12px, 1.8vh, 22px) 0 0; color: var(--acc); font-size: var(--fs-label); }
+  .mm-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--dim); font-size: var(--fs-body); }
+  .mm-empty[hidden] { display: none; }
+  .mm-empty b { color: var(--ink); font-weight: 400; font-size: var(--fs-lead); }
+  .mm-empty .mm-btn { margin-top: 6px; }
+  .mm-empty small { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .12em; opacity: .8; }
 
-  .seal {
-    grid-column: 9 / span 4; grid-row: 2 / span 3;
-    position: relative;
-    aspect-ratio: 1;
-    width: 100%;
-    max-width: clamp(300px, 21vw, 420px);
-    justify-self: end;
-    align-self: center;
+  .mm-scrollh { flex: none; height: 13px; position: relative; cursor: pointer; overflow: hidden;
+    background:
+      repeating-linear-gradient(to right, var(--line-2) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 8px);
+    background-size: 100% 10px, 100% 5px;
+    background-repeat: repeat-x;
   }
-  .halftone2 {
-    position: absolute; inset: 0;
-    background-image: radial-gradient(circle, var(--acc) 1.2px, transparent 1.5px);
-    background-size: 9px 9px;
-    opacity: .75;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 24%, transparent 51%);
-    mask-image: radial-gradient(circle at 50% 50%, #000 24%, transparent 51%);
-  }
-  .stamp {
-    position: absolute; top: 3%; left: -5%;
-    width: clamp(108px, 7.4vw, 150px); height: clamp(108px, 7.4vw, 150px);
-    border: 1px solid var(--acc);
-    border-radius: 50%;
-    background: var(--bg);
-    color: var(--acc);
-    display: grid; place-items: center; text-align: center;
-    font-family: var(--mono); font-size: clamp(8px, .55vw, 11px); letter-spacing: .16em; line-height: 1.7;
-    transform: rotate(-13deg);
-  }
+  .mm-scrollh[hidden] { display: none; }
+  .mm-thumb { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--acc) 62%, transparent); cursor: grab; }
+  .mm-thumb:hover { background: var(--acc); }
 
-  /* 第二页两份列表也限高，站点再多也顶不出页面 */
-  .page-2 .lists .rows {
-    max-height: clamp(150px, 30vh, 520px);
-    overflow-y: auto; overflow-x: hidden;
-  }
-  .rows.scrolls {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
-  }
-  .lists {
-    grid-column: 1 / span 11; grid-row: 5;
-    display: grid; grid-template-columns: 1fr 1fr;
-    column-gap: clamp(24px, 4vw, 72px);
-    margin-top: clamp(18px, 3.4vh, 36px);
-    border-top: 1px solid var(--line-2);
-    padding-top: 10px;
-  }
+  .mm-foot { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 4px; font-family: var(--mono); font-size: var(--fs-label); letter-spacing: .05em; color: var(--dim); }
+  .mm-status { margin-left: auto; color: var(--dim); }
+  .mm-keys { opacity: .85; }
+
   .colhead {
     display: flex; justify-content: space-between; align-items: baseline;
     padding-bottom: 6px;
@@ -1102,15 +1110,9 @@
       top: auto; bottom: 54px; right: var(--pad); transform: none;
       flex-direction: row; gap: 16px;
     }
-    .page-2 .main { align-items: flex-start; padding-block: 16px 24px; }
-    .grid2 .eyebrow, .grid2 .headline, .grid2 .brief, .grid2 .typo, .grid2 .lists { grid-column: 1 / -1; }
-    .grid2 .seal { grid-column: 1 / -1; grid-row: 5; justify-self: start; align-self: start; max-width: 150px; margin-top: 18px; }
-    .grid2 .lists { grid-row: 6; grid-template-columns: 1fr; row-gap: 22px; }
+    .mm-keys { display: none; }
   }
   @media (max-width: 700px) {
-    .headline { font-size: clamp(30px, 9.6vw, 46px); }
-    .headline .em { white-space: nowrap; }
-    .seal { display: none; }
     .ruler-meta .mono:first-child, .ruler-meta .scrollhint { display: none; }
     .ruler-meta { justify-content: flex-end; }
     .rows a { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 11ch); }
@@ -1253,6 +1255,11 @@
   .nt-tick { width: 18px; height: 1px; background: var(--acc); box-shadow: 0 0 8px var(--glow); }
   .nt-head-r { display: flex; align-items: center; gap: 10px; font-size: var(--fs-label); letter-spacing: .12em; color: var(--acc); }
   .nt-count { color: var(--acc); }
+  .nt-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 18px; border-bottom: 1px solid var(--acc-line); background: rgba(255,179,0,.07); font-size: var(--fs-label); letter-spacing: .1em; color: var(--acc); }
+  .nt-pick[hidden] { display: none; }
+  .nt-pick-x { border: 1px solid var(--line-2); background: none; color: var(--dim); font-family: var(--mono); font-size: var(--fs-label); padding: 3px 8px; cursor: pointer; }
+  .nt-pick-x:hover { border-color: var(--acc-line); color: var(--acc); }
+  .notes.picking .nt-card { border-left: 2px solid var(--acc); padding-left: 8px; }
   .nt-browse { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
   .nt-browse[hidden], .nt-editor[hidden] { display: none !important; }
 
@@ -1369,6 +1376,11 @@
     <div class="nt-head-l"><span class="nt-tick"></span>便签 / NOTES</div>
     <div class="nt-head-r mono"><span class="nt-count" id="ntCount">00</span></div>
   </header>
+
+  <div class="nt-pick" id="ntPick" hidden>
+    <span>选一条便签，引用为导图节点</span>
+    <button type="button" class="nt-pick-x" id="ntPickX">Esc 取消</button>
+  </div>
 
   <div class="nt-browse" id="ntBrowse">
     <div class="nt-bar">
@@ -1582,39 +1594,54 @@
   </header>
 
   <main class="main">
-    <div class="grid2">
-      <div class="col-l p2-l">
-      <div class="eyebrow mono">
-        <span class="bar"></span>
-        <span>关于 / ABOUT</span>
+    <div class="mm" id="mmRoot">
+      <div class="mm-head">
+        <div class="eyebrow mono"><span class="bar"></span><span>导图 / MIND MAP</span></div>
+        <div class="mm-head-r mono"><span id="mmCount">00</span></div>
       </div>
 
-      <h2 class="headline">常去的，<br>都在<span class="em">这里</span>。</h2>
-
-      <p class="brief">
-        五个入口、最近几次搜索，全部存在这台机器的 localStorage 里。不上传、不需要账号、断网也能打开。
-        想改就回第一页点 EDIT，想删就点条目后面的 ✕。
-      </p>
-
-      <p class="typo mono">LOCAL ONLY · NO ACCOUNT · RASTER 12 / 8 MM · 1984 → 2026</p>
+      <div class="mm-toolbar">
+        <div class="mm-mapsw">
+          <button type="button" class="mm-btn mm-mapname" id="mmMapBtn" aria-haspopup="true" aria-expanded="false">导图</button>
+          <div class="mm-menu" id="mmMenu" hidden>
+            <div id="mmMenuList"></div>
+            <div class="mm-menu-foot">
+              <button type="button" class="mm-btn" id="mmNewMap">＋ 新建导图</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="mm-btn" id="mmAddChild" title="加为选中节点的子节点（Tab）">＋ 子节点</button>
+        <button type="button" class="mm-btn" id="mmAddSib" title="加为兄弟节点（Enter）">＋ 兄弟</button>
+        <button type="button" class="mm-btn acc" id="mmAddRef" title="从便签里选一条，引用为节点">＋ 引用便签</button>
+        <button type="button" class="mm-btn" id="mmUnref" title="解除引用，变回普通文字节点" hidden>解除引用</button>
+        <button type="button" class="mm-btn" id="mmDel" title="删除选中节点及其子节点（Del）">删除节点</button>
+        <span class="mm-sp"></span>
+        <button type="button" class="mm-btn" id="mmZoomOut" aria-label="缩小">−</button>
+        <span class="mm-zoom mono" id="mmZoomVal">100%</span>
+        <button type="button" class="mm-btn" id="mmZoomIn" aria-label="放大">＋</button>
+        <button type="button" class="mm-btn" id="mmFit" title="缩放到能看见整张图">适应</button>
+        <button type="button" class="mm-btn" id="mmExport">导出</button>
+        <button type="button" class="mm-btn" id="mmImport">导入</button>
+        <input type="file" id="mmFile" accept=".json,application/json" hidden>
       </div>
 
-      <div class="col-r p2-r">
-      <div class="seal" aria-hidden="true">
-        <div class="halftone2"></div>
-        <div class="stamp">NEON<br>HORIZON 84<br>EST. 1984</div>
+      <div class="mm-canvas" id="mmCanvas" aria-label="思维导图画布">
+        <div class="mm-world" id="mmWorld">
+          <svg class="mm-links" id="mmLinks" aria-hidden="true"></svg>
+        </div>
+        <div class="mm-empty" id="mmEmpty" hidden>
+          <b>还没有导图。</b>
+          <span>新建一张，写下中心主题，再往外长。</span>
+          <button type="button" class="mm-btn acc" id="mmEmptyNew">＋ 新建第一张导图</button>
+          <small>LOCAL ONLY · 存在这台机器的 localStorage</small>
+        </div>
       </div>
 
-      <div class="lists">
-        <section>
-          <div class="colhead mono"><span>站点 / SITES</span><span class="index-head-right"><b id="p2count">0</b><button class="more-btn" id="btnMore2" type="button" title="打开网址收藏库">管理</button></span></div>
-          <div class="rows" id="p2sites"></div>
-        </section>
-        <section>
-          <div class="colhead mono"><span>最近搜索 / RECENT</span><b id="p2hcount">0</b></div>
-          <div class="rows" id="p2hist"></div>
-        </section>
-      </div>
+      <div class="mm-scrollh" id="mmScrollH" hidden><div class="mm-thumb" id="mmThumb"></div></div>
+
+      <div class="mm-foot mono">
+        <span class="mm-keys">拖拽框选 · Ctrl+点击多选 · 空格+拖平移 · Tab 子节点 · Enter 兄弟 · Del 删除 · Ctrl+C/X/V · Ctrl+Z/Y</span>
+        <span class="mm-status" id="mmStatus">已保存</span>
       </div>
     </div>
   </main>
@@ -1623,7 +1650,7 @@
     <div class="ruler-inner">
       <div class="ticks" aria-hidden="true"></div>
       <div class="ruler-meta">
-        <span class="mono">02 — 索引 <span class="hint">· 滚轮向上回到时间</span></span>
+        <span class="mono">02 — 导图 <span class="hint">· 滚轮在画布外向上回到时间</span></span>
 
         <div class="hud">
           <button id="btnBack" type="button">BACK 01</button>
@@ -2544,48 +2571,7 @@
 
   /* ---------- 翻页 ---------- */
   function renderPage2() {
-    const sites = store.get("tiles", DEFAULT_TILES);
-    const se = $("#p2sites");
-    se.innerHTML = "";
-    sites.forEach((t, i) => {
-      const a = document.createElement("a");
-      a.href = t.url;
-      a.target = "_blank";
-      a.rel = "noreferrer";
-      const no = document.createElement("b"); no.textContent = pad(i + 1);
-      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = t.name;
-      const host = document.createElement("em");
-      host.textContent = t.url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-      a.append(no, nm, host);
-      se.appendChild(a);
-    });
-    $("#p2count").textContent = pad(sites.length);
-
-    const hist = getHistory().slice(0, 5);
-    const he = $("#p2hist");
-    he.innerHTML = "";
-    if (!hist.length) {
-      const p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = "还没有记录 — 搜一次就会出现";
-      he.appendChild(p);
-    } else {
-      hist.forEach((h, i) => {
-        const a = document.createElement("a");
-        a.href = "https://www.bing.com/search?q=" + encodeURIComponent(h.q);
-        const no = document.createElement("b"); no.textContent = pad(i + 1);
-        const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = h.q;
-        const d = document.createElement("em");
-        const dt = new Date(h.t || Date.now());
-        d.textContent = pad(dt.getMonth() + 1) + "." + pad(dt.getDate());
-        a.append(no, nm, d);
-        he.appendChild(a);
-      });
-    }
-    $("#p2hcount").textContent = pad(hist.length);
-    requestAnimationFrame(() => {
-      [se, he].forEach((r) => { if (r) r.classList.toggle("scrolls", r.scrollHeight > r.clientHeight + 2); });
-    });
+    if (window.NH84MM) window.NH84MM.refresh();
   }
 
   /* ---------- 首页右下角：最近搜索（仅宽屏可见） ---------- */
@@ -2636,11 +2622,10 @@
     ["#tiles"]                              /* 站点 */
   ];
   const SEQ_P2 = [
-    [".headline"],
-    [".seal"],
-    [".brief"],
-    [".typo"],
-    [".lists"]
+    [".mm-head"],
+    [".mm-toolbar"],
+    [".mm-canvas"],
+    [".mm-foot"]
   ];
 
   let revealAnims = [];
@@ -2736,7 +2721,7 @@
     /* 先给能滚的容器（页面本身 / 列表），滚到头才轮到翻页 */
     if (scrollableUnder(e.target, e.deltaY)) return;
     /* 站点/列表区域里滚不动就停住，永远不翻页 */
-    if (e.target && e.target.closest && e.target.closest(".index, .index-head, .tile-add, .lists, .vault, .notes")) return;
+    if (e.target && e.target.closest && e.target.closest(".index, .index-head, .tile-add, .lists, .vault, .notes, .mm-canvas")) return;
     turn(e.deltaY > 0 ? 1 : -1);
   }, { passive: true });
 
@@ -2744,6 +2729,7 @@
   addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchend", (e) => {
     if (!suggestEl.hidden) return;
+    if (e.target && e.target.closest && e.target.closest(".notes, .mm-canvas")) return;
     const dy = touchY - e.changedTouches[0].clientY;
     if (Math.abs(dy) > 60) turn(dy > 0 ? 1 : -1);
   }, { passive: true });
@@ -2855,11 +2841,18 @@
       body: $n("#ntBody"), edColors: $n("#ntEdColors"), meta: $n("#ntMeta"),
       pin: $n("#ntPin"), fav: $n("#ntFav"), anchor: $n("#ntAnchor"), del: $n("#ntDel"),
       state: $n("#ntEdState"), count: $n("#ntCount"), trashCount: $n("#ntTrashCount"),
-      sizeBtns: $n("#ntEdSize")
+      sizeBtns: $n("#ntEdSize"), pick: $n("#ntPick")
     };
 
     let view = "all", colorSel = "", query = "", editing = null, saveT = 0;
     const fresh = new Set();
+    /* 被导图「引用便签」时进入选择模式：点一条便签 → 回调拿 id，不去开编辑器 */
+    let pickCb = null;
+    function endPick() {
+      pickCb = null;
+      root.classList.remove("picking");
+      if (ui.pick) ui.pick.hidden = true;
+    }
 
     function autoTitle() {
       ui.title.style.height = "auto";
@@ -2953,7 +2946,10 @@
       ui.body.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    const save = () => store.set("notes", notes);
+    const save = () => {
+      store.set("notes", notes);
+      try { root.dispatchEvent(new CustomEvent("nh84notes", { bubbles: true })); } catch (e) {}
+    };
     const stamp = (ts) => {
       const d = new Date(ts);
       return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -3086,9 +3082,16 @@
           card.append(acts);
         } else {
           card.tabIndex = 0;
-          card.addEventListener("click", () => openEditor(n.id));
+          card.addEventListener("click", () => {
+            if (pickCb) { const cb = pickCb; endPick(); cb(n.id); return; }
+            openEditor(n.id);
+          });
           card.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") { ev.preventDefault(); openEditor(n.id); }
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              if (pickCb) { const cb = pickCb; endPick(); cb(n.id); return; }
+              openEditor(n.id);
+            }
           });
         }
         ui.list.append(card);
@@ -3261,6 +3264,20 @@
       if (e.key === "Escape" && !ui.editor.hidden) { e.preventDefault(); e.stopPropagation(); closeEditor(); }
     });
 
+    if (ui.pick) { const px = ui.pick.querySelector(".nt-pick-x"); if (px) px.addEventListener("click", endPick); }
+    document.addEventListener("keydown", (e) => {
+      if (pickCb && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); endPick(); }
+    }, true);
+
+    window.NH84Notes = {
+      list() { return notes.filter((n) => !n.deleted); },
+      get(id) { const n = notes.find((x) => x.id === id); return n ? { id: n.id, title: n.title, body: n.body, color: n.color, deleted: !!n.deleted, updated: n.updated } : null; },
+      open(id) { const n = notes.find((x) => x.id === id); if (!n || n.deleted) return false; if (editing) closeEditor(); view = "all"; syncTabs(); renderList(); openEditor(id); return true; },
+      startPick(cb) { if (editing) closeEditor(); pickCb = cb; root.classList.add("picking"); if (ui.pick) ui.pick.hidden = false; },
+      cancelPick() { endPick(); },
+      isPicking() { return !!pickCb; }
+    };
+
     renderColors();
     syncTabs();
     renderList();
@@ -3269,6 +3286,864 @@
     const anchoredNote = notes.find((x) => x.anchored && !x.deleted);
     if (anchoredNote) openEditor(anchoredNote.id);
   })();
+
+  /* ==========================================================
+     v12.0 · 第二页：思维导图（含便签引用）
+     · 数据 localStorage nh84:maps；树形自动布局（根在左，向右长）
+     · 平移：拖拽 / 滚轮上下 / Shift+滚轮横向 / 底部刻度滚动条
+     · 缩放：Ctrl+滚轮、− ＋ 按钮、适应
+     ========================================================== */
+  (function mindMapBoard() {
+    const root = $("#mmRoot");
+    if (!root) return;
+
+    const SVGNS = "http://www.w3.org/2000/svg";
+    const ROW = 62, COL = 300;
+    const NOTE_COLORS = { amber: "#FFB300", teal: "#5FD3C4", rose: "#F08A9B", violet: "#B49CFF", green: "#9AD06E" };
+
+    const $m = (sel) => root.querySelector(sel);
+    const el = {
+      canvas: $m("#mmCanvas"), world: $m("#mmWorld"), links: $m("#mmLinks"),
+      empty: $m("#mmEmpty"), count: $m("#mmCount"), status: $m("#mmStatus"),
+      mapBtn: $m("#mmMapBtn"), menu: $m("#mmMenu"), menuList: $m("#mmMenuList"),
+      zoomVal: $m("#mmZoomVal"), scrollh: $m("#mmScrollH"), thumb: $m("#mmThumb"),
+      unref: $m("#mmUnref"), file: $m("#mmFile"), del: $m("#mmDel")
+    };
+
+    const nid = () => "n" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+    const mid = () => "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+
+    function freshMap(name) {
+      const now = Date.now();
+      return {
+        id: mid(), name: name || "未命名导图", created: now, updated: now,
+        nodes: [{ id: nid(), parent: null, text: "中心主题", collapsed: false, noteId: null }],
+        view: null
+      };
+    }
+
+    /* ---------- 数据 ---------- */
+    let db = store.get("maps", null);
+    if (!db || typeof db !== "object" || !Array.isArray(db.list)) db = { current: null, list: [] };
+    db.list = db.list.filter((m) => m && m.id && Array.isArray(m.nodes)).map((m) => ({
+      id: String(m.id),
+      name: String(m.name || "未命名导图"),
+      created: +m.created || Date.now(),
+      updated: +m.updated || 0,
+      nodes: m.nodes.filter((n) => n && n.id).map((n) => ({
+        id: String(n.id),
+        parent: n.parent ? String(n.parent) : null,
+        text: typeof n.text === "string" ? n.text : "",
+        collapsed: !!n.collapsed,
+        noteId: n.noteId ? String(n.noteId) : null
+      })),
+      view: (m.view && isFinite(m.view.x) && isFinite(m.view.y) && isFinite(m.view.k))
+        ? { x: +m.view.x, y: +m.view.y, k: Math.max(.2, Math.min(3, +m.view.k)) } : null
+    }));
+    if (!db.list.some((m) => m.id === db.current)) db.current = db.list[0] ? db.list[0].id : null;
+
+    const cur = () => db.list.find((m) => m.id === db.current) || null;
+
+    let selId = null, editingId = null, undoStack = [], redoStack = [], clip = null;
+    let selSet = new Set();
+    let view = { x: 0, y: 0, k: 1 };
+    let geom = { w: 0, h: 0 };
+    let lastPos = new Map(), lastW = new Map(), lastH = new Map();
+    let drag = null, thumbDrag = null, saveT = 0;
+    let boxSel = null, marquee = null, spaceHeld = false;
+
+    const hm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+    const setStatus = (t) => { el.status.textContent = t; };
+
+    function saveNow(quiet) {
+      clearTimeout(saveT); saveT = 0;
+      if (cur()) cur().updated = Date.now();
+      store.set("maps", db);
+      if (!quiet) setStatus("已保存 " + hm());
+    }
+    function saveSoon() {
+      if (saveT) return;
+      saveT = setTimeout(() => { saveT = 0; if (cur()) cur().updated = Date.now(); store.set("maps", db); setStatus("已保存 " + hm()); }, 350);
+    }
+
+    /* ---------- 便签引用 ---------- */
+    function getNote(id) { const api = window.NH84Notes; return api && api.get ? api.get(id) : null; }
+    function noteText(n) {
+      const t = (n.title || "").trim();
+      if (t) return t;
+      const b = (n.body || "").trim().split("\n")[0] || "";
+      return b.slice(0, 30) || "无标题便签";
+    }
+    function labelOf(nd) {
+      if (nd.noteId) {
+        const nt = getNote(nd.noteId);
+        if (nt && !nt.deleted) return noteText(nt);
+        return nd.text || "便签已删除";
+      }
+      return nd.text || "（空）";
+    }
+    function descCount(m, id) {
+      let n = 0; const st = [id];
+      while (st.length) { const c = st.pop(); for (const x of m.nodes) if (x.parent === c) { n++; st.push(x.id); } }
+      return n;
+    }
+
+    /* ---------- 自动布局：根在左，向右长（按实测节点高度排；长文字换行 / 引用展开都不会叠） ---------- */
+    function layout(m, H) {
+      const GAP = 16;
+      const byId = new Map(m.nodes.map((n) => [n.id, n]));
+      const kids = new Map();
+      for (const n of m.nodes) if (n.parent && byId.has(n.parent)) {
+        if (!kids.has(n.parent)) kids.set(n.parent, []);
+        kids.get(n.parent).push(n.id);
+      }
+      const vis = (id) => (byId.get(id).collapsed ? [] : (kids.get(id) || []));
+      const sub = new Map();
+      function measure(id) {
+        const cc = vis(id);
+        const own = H.get(id) || 36;
+        if (!cc.length) { sub.set(id, own); return own; }
+        let sm = 0; for (const c of cc) sm += measure(c);
+        sm += GAP * (cc.length - 1);
+        const v = Math.max(own, sm);
+        sub.set(id, v);
+        return v;
+      }
+      const pos = new Map();
+      function place(id, top, depth) {
+        const cc = vis(id);
+        const own = H.get(id) || 36;
+        const S = sub.get(id);
+        pos.set(id, { x: depth * COL, top: Math.round(top + (S - own) / 2) });
+        if (!cc.length) return;
+        let sum = 0; for (const c of cc) sum += sub.get(c);
+        sum += GAP * (cc.length - 1);
+        let cur = top + (S - sum) / 2;
+        for (const c of cc) { place(c, cur, depth + 1); cur += sub.get(c) + GAP; }
+      }
+      let cursor = 0;
+      for (const r of m.nodes) if (!r.parent || !byId.has(r.parent)) {
+        measure(r.id);
+        place(r.id, cursor, 0);
+        cursor += sub.get(r.id) + 28;
+      }
+      return pos;
+    }
+
+    /* ---------- 视图 ---------- */
+    function applyView() {
+      el.world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.k + ")";
+      el.zoomVal.textContent = Math.round(view.k * 100) + "%";
+      const m = cur();
+      if (m) m.view = { x: view.x, y: view.y, k: view.k };
+      updateScrollh();
+    }
+
+    function updateScrollh() {
+      const cw = el.canvas.clientWidth;
+      const vw = cw / view.k;
+      const total = geom.w || 0;
+      const over = total - vw;
+      if (over <= 2 || cw <= 0) { el.scrollh.hidden = true; return; }
+      el.scrollh.hidden = false;
+      const sw = el.scrollh.clientWidth;
+      const tw = Math.max(24, sw * vw / total);
+      el.thumb.style.width = tw + "px";
+      const leftWorld = -view.x / view.k;
+      const f = Math.max(0, Math.min(1, leftWorld / (total - vw)));
+      el.thumb.style.left = Math.round(f * (sw - tw)) + "px";
+    }
+
+    function setScrollFraction(f) {
+      const vw = el.canvas.clientWidth / view.k;
+      const over = geom.w - vw;
+      if (over <= 0) return;
+      view.x = -Math.max(0, Math.min(1, f)) * over * view.k;
+      applyView();
+    }
+
+    function fit() {
+      if (!geom.w || !geom.h) return;
+      const cw = el.canvas.clientWidth, ch = el.canvas.clientHeight;
+      if (!cw || !ch) return;
+      let k = Math.min((cw - 80) / geom.w, (ch - 70) / geom.h);
+      k = Math.max(0.25, Math.min(1.2, k));
+      view.k = k;
+      view.x = Math.round((cw - geom.w * k) / 2);
+      view.y = Math.round((ch - geom.h * k) / 2);
+      applyView();
+      saveSoon();
+    }
+
+    function zoomAt(cx, cy, nk) {
+      nk = Math.max(.22, Math.min(2.5, nk));
+      const wx = (cx - view.x) / view.k, wy = (cy - view.y) / view.k;
+      view.k = nk;
+      view.x = cx - wx * nk;
+      view.y = cy - wy * nk;
+      applyView();
+      saveSoon();
+    }
+    function zoomBy(f) { zoomAt(el.canvas.clientWidth / 2, el.canvas.clientHeight / 2, view.k * f); }
+
+    function ensureVisible(id) {
+      const p = lastPos.get(id); if (!p) return;
+      const w = lastW.get(id) || 120, h = lastH.get(id) || 36;
+      const x1 = p.x * view.k + view.x, x2 = (p.x + w) * view.k + view.x;
+      const y1 = p.top * view.k + view.y, y2 = (p.top + h) * view.k + view.y;
+      const cw = el.canvas.clientWidth, ch = el.canvas.clientHeight;
+      let dx = 0, dy = 0;
+      if (x2 > cw - 30) dx = cw - 30 - x2; else if (x1 < 30) dx = 30 - x1;
+      if (y2 > ch - 30) dy = ch - 30 - y2; else if (y1 < 30) dy = 30 - y1;
+      if (dx || dy) { view.x += dx; view.y += dy; applyView(); saveSoon(); }
+    }
+
+    /* ---------- 渲染 ---------- */
+    function buildNode(m, nd) {
+      const d = document.createElement("div");
+      const isRoot = !nd.parent;
+      const isRef = !!nd.noteId;
+      const nt = isRef ? getNote(nd.noteId) : null;
+      const missing = isRef && (!nt || nt.deleted);
+      const hasKids = m.nodes.some((x) => x.parent === nd.id);
+      d.className = "mm-node" + (isRoot ? " mm-root" : "") + (isRef ? " ref" : "") + (missing ? " missing" : "") + (selSet.has(nd.id) ? " sel" : "");
+      d.dataset.id = nd.id;
+
+      const t = document.createElement("span"); t.className = "mm-t";
+      t.textContent = labelOf(nd);
+      if (isRef) t.title = missing ? "引用的便签已删除" : "引用的便签（双击打开）";
+
+      if (isRef) {
+        const head = document.createElement("div"); head.className = "mm-ref-head";
+        const dot = document.createElement("span"); dot.className = "mm-dot";
+        dot.style.setProperty("--mc", NOTE_COLORS[nt && nt.color] || "#FFB300");
+        const g = document.createElement("span"); g.className = "mm-tag"; g.textContent = "引";
+        head.append(dot, t, g);
+        d.append(head);
+        const body = nt && !nt.deleted ? String(nt.body || "").trim() : "";
+        if (!nd.collapsed && body) { const b = document.createElement("div"); b.className = "mm-ref-body"; b.textContent = body; d.append(b); }
+      } else {
+        d.append(t);
+      }
+
+      if (hasKids || isRef) {
+        const f = document.createElement("button");
+        f.type = "button"; f.className = "mm-fold"; f.tabIndex = -1;
+        f.textContent = nd.collapsed ? (isRef ? "＋" : String(descCount(m, nd.id))) : "−";
+        f.title = nd.collapsed ? (isRef ? "展开便签内容" : "展开") : (isRef ? "折叠便签内容" : "折叠");
+        f.addEventListener("click", (ev) => { ev.stopPropagation(); nd.collapsed = !nd.collapsed; saveNow(); render(); });
+        d.append(f);
+      }
+      d.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (editingId === nd.id) return;
+        if (ev.ctrlKey || ev.metaKey) toggleSel(nd.id); else select(nd.id);
+      });
+      d.addEventListener("dblclick", (ev) => {
+        ev.stopPropagation();
+        if (nd.noteId) { openNote(nd); return; }
+        startEdit(nd.id);
+      });
+      return d;
+    }
+
+    function render() {
+      const m = cur();
+      el.world.querySelectorAll(".mm-node").forEach((n) => n.remove());
+      el.links.replaceChildren();
+      editingId = null;
+      if (!m || !m.nodes.length) {
+        geom = { w: 0, h: 0 }; lastPos = new Map(); lastW = new Map(); lastH = new Map();
+        el.empty.hidden = false; el.count.textContent = "00";
+        el.world.style.transform = "translate(0px,0px) scale(1)";
+        updateChrome(); el.scrollh.hidden = true;
+        return;
+      }
+      el.empty.hidden = true;
+      const alive = new Set(m.nodes.map((n) => n.id));
+      selSet = new Set([...selSet].filter((id) => alive.has(id)));
+      if (!alive.has(selId)) selId = selSet.size ? [...selSet][0] : null;
+      if (selId) selSet.add(selId);
+
+      for (const nd of m.nodes) {
+        if (nd.noteId) { const nt = getNote(nd.noteId); if (nt && !nt.deleted) nd.text = noteText(nt); }
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const nd of m.nodes) frag.append(buildNode(m, nd));
+      el.world.append(frag);
+
+      const Wm = new Map(), Hm = new Map();
+      el.world.querySelectorAll(".mm-node").forEach((e) => { Wm.set(e.dataset.id, e.offsetWidth); Hm.set(e.dataset.id, e.offsetHeight); });
+      lastW = Wm; lastH = Hm;
+
+      const pos = layout(m, Hm);
+      lastPos = pos;
+      for (const nd of m.nodes) {
+        const p = pos.get(nd.id); if (!p) continue;
+        const e = el.world.querySelector('.mm-node[data-id="' + nd.id + '"]');
+        if (e) { e.style.left = p.x + "px"; e.style.top = p.top + "px"; }
+      }
+
+      let maxX = 0, maxB = 0;
+      for (const [id, p] of pos) { maxX = Math.max(maxX, p.x + (Wm.get(id) || 0)); maxB = Math.max(maxB, p.top + (Hm.get(id) || 0)); }
+      geom = { w: Math.round(maxX + 60), h: Math.round(maxB + 60) };
+
+      for (const nd of m.nodes) {
+        if (!nd.parent) continue;
+        const p = pos.get(nd.id), pp = pos.get(nd.parent);
+        if (!p || !pp) continue;
+        const x1 = pp.x + (Wm.get(nd.parent) || 120), y1 = pp.top + (Hm.get(nd.parent) || 36) / 2;
+        const x2 = p.x, y2 = p.top + (Hm.get(nd.id) || 36) / 2;
+        const dx = Math.max(24, (x2 - x1) / 2.5);
+        const path = document.createElementNS(SVGNS, "path");
+        path.setAttribute("d", "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + " " + (x2 - dx) + " " + y2 + " " + x2 + " " + y2);
+        if (nd.noteId) path.setAttribute("class", "ref");
+        el.links.append(path);
+      }
+      el.links.setAttribute("width", geom.w);
+      el.links.setAttribute("height", geom.h);
+
+      applyView();
+      updateChrome();
+    }
+
+    function updateChrome() {
+      const m = cur();
+      el.count.textContent = pad(m ? m.nodes.length : 0);
+      el.mapBtn.textContent = m ? m.name : "导图";
+      const s = m && m.nodes.find((n) => n.id === selId);
+      el.unref.hidden = !(s && s.noteId && selSet.size === 1);
+      el.del.disabled = !(selSet.size || selId);
+      el.zoomVal.textContent = Math.round(view.k * 100) + "%";
+    }
+
+    function setSel(id) { selSet = new Set(id ? [id] : []); selId = id || null; }
+    function setSelMany(ids, primary) {
+      selSet = new Set(ids.filter(Boolean));
+      selId = primary && selSet.has(primary) ? primary : (selSet.size ? [...selSet][0] : null);
+    }
+    function syncSelDom() { el.world.querySelectorAll(".mm-node").forEach((n) => n.classList.toggle("sel", selSet.has(n.dataset.id))); }
+    function select(id) { setSel(id); syncSelDom(); updateChrome(); }
+    function toggleSel(id) {
+      if (selSet.has(id)) selSet.delete(id); else selSet.add(id);
+      selId = selSet.has(id) ? id : (selSet.size ? [...selSet][0] : null);
+      syncSelDom(); updateChrome();
+      setStatus(selSet.size ? "已选 " + selSet.size + " 个节点" : "已取消选择");
+    }
+
+    /* ---------- 节点操作 ---------- */
+    function pushUndo() {
+      const m = cur(); if (!m) return;
+      undoStack.push(JSON.stringify(m.nodes));
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack = [];
+    }
+
+    function addChild(parentId) {
+      if (!cur()) { newMapFlow(); return; }
+      const m = cur();
+      let parent = m.nodes.find((n) => n.id === (parentId || selId));
+      if (!parent) parent = m.nodes.find((n) => !n.parent) || null;
+      pushUndo();
+      if (!parent) {
+        const r = { id: nid(), parent: null, text: "中心主题", collapsed: false, noteId: null };
+        m.nodes.push(r); setSel(r.id); render(); fit(); saveNow(); startEdit(r.id); return;
+      }
+      const nd = { id: nid(), parent: parent.id, text: "", collapsed: false, noteId: null };
+      m.nodes.push(nd);
+      parent.collapsed = false;
+      setSel(nd.id);
+      render(); saveNow();
+      startEdit(nd.id);
+      ensureVisible(nd.id);
+    }
+
+    function addSibling() {
+      const m = cur(); if (!m || !selId) return;
+      const s = m.nodes.find((n) => n.id === selId);
+      if (!s) return;
+      if (!s.parent) { addChild(s.id); return; }
+      pushUndo();
+      const nd = { id: nid(), parent: s.parent, text: "", collapsed: false, noteId: null };
+      m.nodes.push(nd);
+      setSel(nd.id);
+      render(); saveNow();
+      startEdit(nd.id);
+      ensureVisible(nd.id);
+    }
+
+    function deleteSel() {
+      const m = cur(); if (!m || !selSet.size) return;
+      const picked = m.nodes.filter((n) => selSet.has(n.id));
+      if (!picked.length) return;
+      pushUndo();
+      const kill = new Set();
+      for (const id of selSet) for (const x of subtreeOf(m, id)) kill.add(x.id);
+      let next = null;
+      for (const n of picked) if (n.parent && !kill.has(n.parent)) { next = n.parent; break; }
+      m.nodes = m.nodes.filter((x) => !kill.has(x.id));
+      setSel(next);
+      render(); saveNow();
+    }
+
+    function undo() {
+      const m = cur(); if (!m) return;
+      const snap = undoStack.pop();
+      if (!snap) { setStatus("没有可撤销的"); return; }
+      redoStack.push(JSON.stringify(m.nodes));
+      m.nodes = JSON.parse(snap);
+      render(); saveNow(true); setStatus("已撤销 · " + hm());
+    }
+
+    function redo() {
+      const m = cur(); if (!m) return;
+      const snap = redoStack.pop();
+      if (!snap) { setStatus("没有可恢复的"); return; }
+      undoStack.push(JSON.stringify(m.nodes));
+      m.nodes = JSON.parse(snap);
+      render(); saveNow(true); setStatus("已恢复 · " + hm());
+    }
+
+    /* ---------- 剪贴板：复制 / 剪切 / 粘贴节点子树（内存一份；复制时顺手把文字写进系统剪贴板） ---------- */
+    function subtreeOf(m, id) {
+      const kill = new Set([id]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const x of m.nodes) if (x.parent && kill.has(x.parent) && !kill.has(x.id)) { kill.add(x.id); grew = true; }
+      }
+      return m.nodes.filter((x) => kill.has(x.id)).map((x) => ({ id: x.id, parent: x.parent, text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null }));
+    }
+
+    function collectSelSub(m) {
+      const all = new Map();
+      for (const id of selSet) for (const x of subtreeOf(m, id)) all.set(x.id, x);
+      return [...all.values()];
+    }
+
+    function copySel(writeText) {
+      const m = cur(); if (!m || !selSet.size) return false;
+      const sub = collectSelSub(m);
+      if (!sub.length) return false;
+      clip = sub.map((x) => ({ ...x }));
+      const picked = m.nodes.filter((n) => selSet.has(n.id));
+      const label = picked.map((n) => labelOf(n)).filter(Boolean).join("\n");
+      if (writeText !== false) {
+        try { if (navigator.clipboard && label) navigator.clipboard.writeText(label).catch(() => {}); } catch (e) {}
+      }
+      setStatus("已复制 " + picked.length + " 个节点" + (sub.length > picked.length ? " · 含 " + (sub.length - picked.length) + " 个子节点" : ""));
+      return true;
+    }
+
+    function cutSel() {
+      const m = cur(); if (!m || !selSet.size) return;
+      const picked = m.nodes.filter((n) => selSet.has(n.id));
+      if (!picked.length) return;
+      if (!copySel(false)) return;
+      pushUndo();
+      const kill = new Set(collectSelSub(m).map((x) => x.id));
+      let next = null;
+      for (const n of picked) if (n.parent && !kill.has(n.parent)) { next = n.parent; break; }
+      m.nodes = m.nodes.filter((x) => !kill.has(x.id));
+      setSel(next);
+      render(); saveNow();
+      setStatus("已剪切 · Ctrl+V 粘贴");
+    }
+
+    function pasteClip() {
+      const m = cur(); if (!m) return;
+      if (!clip || !clip.length) { setStatus("剪贴板是空的 · 先 Ctrl+C 复制一个节点"); return; }
+      pushUndo();
+      const idmap = new Map();
+      for (const x of clip) idmap.set(x.id, nid());
+      const clipRoots = clip.filter((x) => !x.parent || !clip.some((y) => y.id === x.parent));
+      if (!clipRoots.length) clipRoots.push(clip[0]);
+      const parent = m.nodes.find((n) => n.id === selId) || m.nodes.find((n) => !n.parent) || null;
+      const nodes = clip.map((x) => ({
+        id: idmap.get(x.id),
+        parent: x.parent && idmap.has(x.parent) ? idmap.get(x.parent) : (parent ? parent.id : null),
+        text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null
+      }));
+      if (parent) parent.collapsed = false;
+      m.nodes.push(...nodes);
+      const newRoots = clipRoots.map((r) => idmap.get(r.id));
+      setSelMany(newRoots, newRoots[0]);
+      render(); saveNow();
+      ensureVisible(newRoots[0]);
+      setStatus("已粘贴 " + nodes.length + " 个节点");
+    }
+
+    /* ---------- 编辑节点文字 ---------- */
+    function startEdit(id) {
+      if (editingId === id) return;
+      const m = cur(); if (!m) return;
+      const nd = m.nodes.find((x) => x.id === id); if (!nd || nd.noteId) return;
+      const d = el.world.querySelector('.mm-node[data-id="' + id + '"]');
+      if (!d) return;
+      editingId = id;
+      select(id);
+      const t = d.querySelector(".mm-t"); if (!t) return;
+      const inp = document.createElement("input");
+      inp.className = "mm-input";
+      inp.value = nd.text;
+      inp.spellcheck = false;
+      inp.setAttribute("aria-label", "节点文字");
+      const sizew = () => { inp.style.width = Math.min(26, Math.max(3, inp.value.length + 2)) + "ch"; };
+      sizew();
+      d.classList.add("editing");
+      t.replaceWith(inp);
+      inp.focus(); inp.select();
+      let done = false;
+      const finish = (ok) => {
+        if (done) return; done = true;
+        editingId = null;
+        if (ok) {
+          const v = inp.value.trim();
+          if (v !== nd.text) { pushUndo(); nd.text = v; }
+        }
+        render();
+        if (ok) saveNow(); else updateChrome();
+      };
+      inp.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") { e.preventDefault(); finish(true); }
+        else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+      });
+      inp.addEventListener("input", sizew);
+      inp.addEventListener("blur", () => finish(true));
+    }
+
+    /* ---------- 便签引用 ---------- */
+    function openNote(nd) {
+      const api = window.NH84Notes;
+      if (!api || !api.open) return;
+      if (api.open(nd.noteId)) setStatus("已在便签栏打开这条便签");
+      else { setStatus("引用的便签已删除"); }
+    }
+
+    function startPick() {
+      if (!cur()) newMapFlow();
+      const api = window.NH84Notes;
+      if (!api || !api.startPick) { say("便签栏还没准备好"); return; }
+      api.startPick((id) => addNoteNode(id));
+      setStatus("在左侧便签栏里选一条…");
+    }
+
+    function addNoteNode(noteId) {
+      const m = cur(); if (!m) return;
+      const nt = getNote(noteId); if (!nt || nt.deleted) return;
+      pushUndo();
+      let parent = m.nodes.find((n) => n.id === selId) || null;
+      if (!parent) parent = m.nodes.find((n) => !n.parent) || null;
+      const nd = { id: nid(), parent: parent ? parent.id : null, text: noteText(nt), collapsed: false, noteId: String(noteId) };
+      m.nodes.push(nd);
+      if (parent) parent.collapsed = false;
+      setSel(nd.id);
+      render(); saveNow();
+      ensureVisible(nd.id);
+      setStatus("已引用便签 · 已保存 " + hm());
+    }
+
+    function unrefSel() {
+      const m = cur(); const nd = m && m.nodes.find((n) => n.id === selId);
+      if (!nd || !nd.noteId) return;
+      pushUndo();
+      nd.text = labelOf(nd);
+      nd.noteId = null;
+      render(); saveNow();
+      setStatus("已解除引用");
+    }
+
+    document.addEventListener("nh84notes", () => {
+      const m = cur();
+      if (!m || !m.nodes.some((n) => n.noteId)) return;
+      if (document.body.dataset.page !== "2" || editingId) return;
+      render();
+    });
+
+    /* ---------- 导图列表 / 菜单 ---------- */
+    function renderMenu() {
+      el.menuList.replaceChildren();
+      db.list.forEach((m) => {
+        const row = document.createElement("div"); row.className = "mm-mi";
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mm-mname" + (m.id === db.current ? " on" : "");
+        b.textContent = m.name + " · " + m.nodes.length + " 节点";
+        b.addEventListener("click", () => { closeMenu(); if (m.id !== db.current) switchTo(m.id); });
+        const r = document.createElement("button");
+        r.type = "button"; r.className = "mm-mmini"; r.textContent = "改名";
+        r.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const v = prompt("导图名称", m.name);
+          if (v != null && v.trim()) { m.name = v.trim().slice(0, 40); saveNow(); renderMenu(); updateChrome(); }
+        });
+        const d = document.createElement("button");
+        d.type = "button"; d.className = "mm-mmini"; d.textContent = "删";
+        d.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!confirm("删除「" + m.name + "」？不能恢复。")) return;
+          db.list = db.list.filter((x) => x.id !== m.id);
+          if (db.current === m.id) { db.current = db.list[0] ? db.list[0].id : null; setSel(null); undoStack = []; redoStack = []; loadCurView(); }
+          saveNow(); renderMenu(); render(); updateChrome();
+        });
+        row.append(b, r, d);
+        el.menuList.append(row);
+      });
+    }
+    function toggleMenu() {
+      if (el.menu.hidden) { renderMenu(); el.menu.hidden = false; el.mapBtn.setAttribute("aria-expanded", "true"); }
+      else closeMenu();
+    }
+    function closeMenu() { el.menu.hidden = true; el.mapBtn.setAttribute("aria-expanded", "false"); }
+
+    function loadCurView() {
+      const m = cur();
+      view = m && m.view ? { x: m.view.x, y: m.view.y, k: m.view.k } : { x: 0, y: 0, k: 1 };
+    }
+
+    function switchTo(id) {
+      if (!db.list.some((m) => m.id === id)) return;
+      db.current = id; setSel(null); undoStack = []; redoStack = []; editingId = null;
+      loadCurView();
+      render();
+      if (cur() && !cur().view) fit();
+      saveNow(true);
+    }
+
+    function newMapFlow() {
+      const m = freshMap();
+      db.list.push(m); db.current = m.id; setSel(m.nodes[0].id); undoStack = []; redoStack = [];
+      view = { x: 0, y: 0, k: 1 };
+      render(); fit(); saveNow(true);
+      updateChrome();
+      startEdit(m.nodes[0].id);
+    }
+
+    /* ---------- 导入 / 导出 ---------- */
+    function doExport() {
+      const m = cur(); if (!m) return;
+      const data = JSON.stringify({ app: "neon-horizon-84-mindmap", version: 1, exportAt: Date.now(), map: { name: m.name, nodes: m.nodes } }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (m.name || "mindmap").replace(/[\\/:*?"<>|]/g, "_") + ".json";
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      setStatus("已导出 " + a.download);
+    }
+
+    function doImport() {
+      const f = el.file.files && el.file.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const o = JSON.parse(reader.result);
+          const src = o && o.map && Array.isArray(o.map.nodes) ? o.map : null;
+          if (!src) throw new Error("bad");
+          const idmap = new Map();
+          const nodes = src.nodes.filter((n) => n && n.id && typeof n.text === "string").map((n) => {
+            const ni = nid(); idmap.set(n.id, ni);
+            return { id: ni, parent: n.parent, text: n.text, collapsed: !!n.collapsed, noteId: n.noteId ? String(n.noteId) : null, _old: n.id };
+          }).map((n) => ({ id: n.id, parent: n.parent && idmap.has(n.parent) ? idmap.get(n.parent) : null, text: n.text, collapsed: n.collapsed, noteId: n.noteId }));
+          if (!nodes.length) throw new Error("empty");
+          const m = { id: mid(), name: (src.name || "导入的导图") + " · 导入", created: Date.now(), updated: Date.now(), nodes, view: null };
+          db.list.push(m); db.current = m.id; setSel(null); undoStack = []; redoStack = [];
+          view = { x: 0, y: 0, k: 1 };
+          render(); fit(); saveNow(); updateChrome();
+          setStatus("已导入 · " + m.name);
+        } catch (err) { setStatus("导入失败：不是合法的导图 JSON"); }
+        el.file.value = "";
+      };
+      reader.readAsText(f, "utf-8");
+    }
+
+    /* ---------- 交互：平移 / 缩放 / 滚轮 ---------- */
+    el.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        const r = el.canvas.getBoundingClientRect();
+        zoomAt(e.clientX - r.left, e.clientY - r.top, view.k * Math.exp(-e.deltaY * 0.0018));
+      } else if (e.shiftKey) {
+        view.x -= (Math.abs(e.deltaX) > 0 ? e.deltaX : e.deltaY);
+        applyView(); saveSoon();
+      } else {
+        view.x -= e.deltaX; view.y -= e.deltaY;
+        applyView(); saveSoon();
+      }
+    }, { passive: false });
+
+    el.canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.button !== 1) return;
+      if (e.target.closest(".mm-node") || e.target.closest(".mm-empty") || e.target.closest(".mm-fold")) return;
+
+      // 中键 或 空格+拖 → 平移；左键拖 → 框选
+      if (e.button === 1 || (e.button === 0 && spaceHeld)) {
+        drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, id: e.pointerId, moved: false };
+        el.canvas.classList.add("dragging");
+        try { el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+        return;
+      }
+      if (e.button !== 0) return;
+
+      const r = el.canvas.getBoundingClientRect();
+      boxSel = { id: e.pointerId, x0: e.clientX - r.left, y0: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top,
+                 add: e.ctrlKey || e.metaKey || e.shiftKey };
+      if (!marquee) { marquee = document.createElement("div"); marquee.className = "mm-marquee"; marquee.hidden = true; el.canvas.append(marquee); }
+      marquee.hidden = true;
+      try { el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.canvas.addEventListener("pointermove", (e) => {
+      if (drag && e.pointerId === drag.id) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+        view.x = drag.vx + dx; view.y = drag.vy + dy;
+        applyView();
+        return;
+      }
+      if (boxSel && e.pointerId === boxSel.id) {
+        const r = el.canvas.getBoundingClientRect();
+        boxSel.x = e.clientX - r.left; boxSel.y = e.clientY - r.top;
+        const x = Math.min(boxSel.x0, boxSel.x), y = Math.min(boxSel.y0, boxSel.y);
+        const w = Math.abs(boxSel.x - boxSel.x0), h = Math.abs(boxSel.y - boxSel.y0);
+        if (w + h > 4) {
+          marquee.hidden = false;
+          marquee.style.left = x + "px"; marquee.style.top = y + "px";
+          marquee.style.width = w + "px"; marquee.style.height = h + "px";
+        }
+      }
+    });
+    const endDrag = (e) => {
+      if (drag) {
+        const moved = drag.moved; drag = null;
+        el.canvas.classList.remove("dragging");
+        if (!moved) select(null);
+        saveSoon();
+        return;
+      }
+      if (boxSel && e && e.pointerId === boxSel.id) {
+        const b = boxSel; boxSel = null;
+        if (marquee) marquee.hidden = true;
+        const bw = Math.abs(b.x - b.x0), bh = Math.abs(b.y - b.y0);
+        if (bw > 6 || bh > 6) {
+          const cr = el.canvas.getBoundingClientRect();
+          const L = cr.left + Math.min(b.x0, b.x), R = cr.left + Math.max(b.x0, b.x), T = cr.top + Math.min(b.y0, b.y), B = cr.top + Math.max(b.y0, b.y);
+          const hits = [];
+          el.world.querySelectorAll(".mm-node").forEach((n) => {
+            const nr = n.getBoundingClientRect();
+            if (nr.left < R && nr.right > L && nr.top < B && nr.bottom > T) hits.push(n.dataset.id);
+          });
+          if (b.add) {
+            const merged = new Set(selSet); hits.forEach((id) => merged.add(id));
+            setSelMany([...merged], selId && merged.has(selId) ? selId : (hits[0] || [...merged][0]));
+          } else {
+            setSelMany(hits, hits[0]);
+          }
+          syncSelDom(); updateChrome();
+          setStatus(hits.length ? "已选 " + selSet.size + " 个节点" : (b.add ? "没有新增节点" : "没有选中节点"));
+        } else if (!b.add) {
+          select(null);
+        }
+      }
+    };
+    el.canvas.addEventListener("pointerup", endDrag);
+    el.canvas.addEventListener("pointercancel", () => { drag = null; boxSel = null; el.canvas.classList.remove("dragging"); if (marquee) marquee.hidden = true; });
+
+    /* 底部横向刻度滚动条 */
+    el.scrollh.addEventListener("pointerdown", (e) => {
+      const sw = el.scrollh.clientWidth, tw = el.thumb.offsetWidth;
+      const rect = el.scrollh.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      if (e.target === el.thumb) thumbDrag = { startX: e.clientX, startLeft: el.thumb.offsetLeft };
+      else setScrollFraction((px - tw / 2) / Math.max(1, sw - tw));
+      try { el.scrollh.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault(); e.stopPropagation();
+    });
+    el.scrollh.addEventListener("pointermove", (e) => {
+      if (!thumbDrag) return;
+      const sw = el.scrollh.clientWidth, tw = el.thumb.offsetWidth;
+      const nl = Math.max(0, Math.min(sw - tw, thumbDrag.startLeft + e.clientX - thumbDrag.startX));
+      setScrollFraction(nl / Math.max(1, sw - tw));
+    });
+    el.scrollh.addEventListener("pointerup", () => { if (thumbDrag) { thumbDrag = null; saveSoon(); } });
+    el.scrollh.addEventListener("pointercancel", () => { thumbDrag = null; });
+
+    /* ---------- 按钮 ---------- */
+    $("#mmAddChild").addEventListener("click", () => addChild());
+    $("#mmAddSib").addEventListener("click", () => addSibling());
+    $("#mmAddRef").addEventListener("click", startPick);
+    el.unref.addEventListener("click", unrefSel);
+    el.del.addEventListener("click", () => { if (selId) deleteSel(); else setStatus("先选中一个节点再删除"); });
+    $("#mmZoomIn").addEventListener("click", () => zoomBy(1.15));
+    $("#mmZoomOut").addEventListener("click", () => zoomBy(1 / 1.15));
+    $("#mmFit").addEventListener("click", () => fit());
+    $("#mmExport").addEventListener("click", doExport);
+    $("#mmImport").addEventListener("click", () => el.file.click());
+    el.file.addEventListener("change", doImport);
+    $("#mmEmptyNew").addEventListener("click", newMapFlow);
+    $("#mmNewMap").addEventListener("click", () => { closeMenu(); newMapFlow(); });
+    el.mapBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(); });
+    document.addEventListener("pointerdown", (e) => { if (!el.menu.hidden && !e.target.closest(".mm-mapsw")) closeMenu(); });
+
+    /* ---------- 键盘 ---------- */
+    function neighbor(dir) {
+      const m = cur(); if (!m || !selId) return null;
+      const s = m.nodes.find((n) => n.id === selId); if (!s) return null;
+      if (dir === "left") return s.parent || null;
+      if (dir === "right") return s.collapsed ? null : (m.nodes.find((n) => n.parent === s.id) || null);
+      const sibs = m.nodes.filter((n) => n.parent === s.parent);
+      const i = sibs.indexOf(s);
+      return dir === "up" ? (sibs[i - 1] || null) : (sibs[i + 1] || null);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (document.body.dataset.page !== "2") return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable)) return;
+      if (window.NH84Notes && window.NH84Notes.isPicking && window.NH84Notes.isPicking()) return;
+      const m = cur(); if (!m) return;
+      if (e.ctrlKey || e.metaKey) {
+        const k = e.key.toLowerCase();
+        if (k === "z" && e.shiftKey) { e.preventDefault(); redo(); return; }
+        if (k === "z") { e.preventDefault(); undo(); return; }
+        if (k === "y") { e.preventDefault(); redo(); return; }
+        if (k === "c") { e.preventDefault(); copySel(); return; }
+        if (k === "x") { e.preventDefault(); cutSel(); return; }
+        if (k === "v") { e.preventDefault(); pasteClip(); return; }
+        return;
+      }
+      if (e.altKey) return;
+      if (e.key === " " || e.code === "Space") { e.preventDefault(); spaceHeld = true; return; }
+      if (e.key === "Enter" && ae && /^(BUTTON|A)$/.test(ae.tagName)) return;
+      if (e.key === "Tab") { e.preventDefault(); addChild(); return; }
+      if (e.key === "Enter") { e.preventDefault(); addSibling(); return; }
+      if (e.key === "F2") { if (selId) { e.preventDefault(); startEdit(selId); } return; }
+      if (e.key === "Delete" || e.key === "Backspace") { if (selId) { e.preventDefault(); deleteSel(); } return; }
+      if (e.key === "Home") { const r = m.nodes.find((n) => !n.parent); if (r) { e.preventDefault(); select(r.id); ensureVisible(r.id); } return; }
+      const dirs = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+      if (dirs[e.key]) {
+        const n = neighbor(dirs[e.key]);
+        if (n) { e.preventDefault(); select(n.id); ensureVisible(n.id); }
+      }
+    });
+
+    addEventListener("keyup", (e) => { if (e.key === " " || e.code === "Space") spaceHeld = false; });
+    addEventListener("blur", () => { spaceHeld = false; });
+
+    /* ---------- 刷新入口（切到第二页时由 renderPage2 调） ---------- */
+    function refresh() {
+      const m = cur();
+      if (!m) { render(); return; }
+      if (!m.view) { view = { x: 0, y: 0, k: 1 }; render(); fit(); }
+      else { loadCurView(); render(); applyView(); }
+    }
+    window.NH84MM = { refresh };
+
+    addEventListener("resize", () => { if (document.body.dataset.page === "2") applyView(); });
+  })();
+
 
   q.focus({ preventScroll: true });
 })();
