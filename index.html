@@ -3551,7 +3551,7 @@
         if (!selSet.has(nd.id)) select(nd.id);
         else { selId = nd.id; updateChrome(); }
         nodeDrag = { id: nd.id, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
-        try { el.canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+        // 注意：这里先不 setPointerCapture —— 一旦捕获，click/dblclick 会被派发到 canvas，双击编辑就失效了。等真的开始拖（过阈值）再捕获。
       });
       d.addEventListener("dblclick", (ev) => {
         ev.stopPropagation();
@@ -4024,6 +4024,7 @@
         const ddx = e.clientX - nodeDrag.sx, ddy = e.clientY - nodeDrag.sy;
         if (!nodeDrag.moved) {
           if (Math.abs(ddx) + Math.abs(ddy) <= 3) return;
+          try { el.canvas.setPointerCapture(nodeDrag.pointerId); } catch (err) {}
           const m0 = cur(); if (!m0) { nodeDrag = null; return; }
           const ids = new Set();
           for (const sid of selSet) for (const x of subtreeOf(m0, sid)) ids.add(x.id);
