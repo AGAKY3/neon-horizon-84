@@ -1612,6 +1612,7 @@
         </div>
         <button type="button" class="mm-btn" id="mmAddChild" title="加为选中节点的子节点（Tab）">＋ 子节点</button>
         <button type="button" class="mm-btn" id="mmAddSib" title="加为兄弟节点（Enter）">＋ 兄弟</button>
+        <button type="button" class="mm-btn" id="mmAddRoot" title="新建一个中心主题（根节点），可在一张导图里开新中心">＋ 中心主题</button>
         <button type="button" class="mm-btn acc" id="mmAddRef" title="从便签里选一条，引用为节点">＋ 引用便签</button>
         <button type="button" class="mm-btn" id="mmUnref" title="解除引用，变回普通文字节点" hidden>解除引用</button>
         <button type="button" class="mm-btn" id="mmDel" title="删除选中节点及其子节点（Del）">删除节点</button>
@@ -3687,6 +3688,17 @@
       ensureVisible(nd.id);
     }
 
+    function addRootTopic() {
+      const m = cur(); if (!m) { newMapFlow(); return; }
+      pushUndo();
+      const nd = { id: nid(), parent: null, text: "中心主题", collapsed: false, noteId: null };
+      m.nodes.push(nd);
+      setSel(nd.id);
+      render(); saveNow();
+      startEdit(nd.id);
+      ensureVisible(nd.id);
+    }
+
     function deleteSel() {
       const m = cur(); if (!m || !selSet.size) return;
       const picked = m.nodes.filter((n) => selSet.has(n.id));
@@ -4135,6 +4147,7 @@
     /* ---------- 按钮 ---------- */
     $("#mmAddChild").addEventListener("click", () => addChild());
     $("#mmAddSib").addEventListener("click", () => addSibling());
+    $("#mmAddRoot").addEventListener("click", addRootTopic);
     $("#mmAddRef").addEventListener("click", startPick);
     el.unref.addEventListener("click", unrefSel);
     el.del.addEventListener("click", () => { if (selId) deleteSel(); else setStatus("先选中一个节点再删除"); });
