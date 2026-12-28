@@ -1620,6 +1620,7 @@
         <span class="mm-zoom mono" id="mmZoomVal">100%</span>
         <button type="button" class="mm-btn" id="mmZoomIn" aria-label="放大">＋</button>
         <button type="button" class="mm-btn" id="mmFit" title="缩放到能看见整张图">适应</button>
+        <button type="button" class="mm-btn" id="mmTidy" title="清除手动挪位，恢复自动布局">重排</button>
         <button type="button" class="mm-btn" id="mmExport">导出</button>
         <button type="button" class="mm-btn" id="mmImport">导入</button>
         <input type="file" id="mmFile" accept=".json,application/json" hidden>
@@ -1640,7 +1641,7 @@
       <div class="mm-scrollh" id="mmScrollH" hidden><div class="mm-thumb" id="mmThumb"></div></div>
 
       <div class="mm-foot mono">
-        <span class="mm-keys">拖拽框选 · Ctrl+点击多选 · 空格+拖平移 · Tab 子节点 · Enter 兄弟 · Del 删除 · Ctrl+C/X/V · Ctrl+Z/Y</span>
+        <span class="mm-keys">拖拽框选 · 拖节点挪位 · Ctrl+点击多选 · 空格+拖平移 · Tab 子节点 · Enter 兄弟 · Del 删除 · Ctrl+C/X/V · Ctrl+Z/Y</span>
         <span class="mm-status" id="mmStatus">已保存</span>
       </div>
     </div>
@@ -3335,7 +3336,9 @@
         parent: n.parent ? String(n.parent) : null,
         text: typeof n.text === "string" ? n.text : "",
         collapsed: !!n.collapsed,
-        noteId: n.noteId ? String(n.noteId) : null
+        noteId: n.noteId ? String(n.noteId) : null,
+        dx: Number.isFinite(+n.dx) ? +n.dx : 0,
+        dy: Number.isFinite(+n.dy) ? +n.dy : 0
       })),
       view: (m.view && isFinite(m.view.x) && isFinite(m.view.y) && isFinite(m.view.k))
         ? { x: +m.view.x, y: +m.view.y, k: Math.max(.2, Math.min(3, +m.view.k)) } : null
@@ -3351,6 +3354,7 @@
     let lastPos = new Map(), lastW = new Map(), lastH = new Map();
     let drag = null, thumbDrag = null, saveT = 0;
     let boxSel = null, marquee = null, spaceHeld = false;
+    let nodeDrag = null;
 
     const hm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
     const setStatus = (t) => { el.status.textContent = t; };
@@ -3426,6 +3430,10 @@
         measure(r.id);
         place(r.id, cursor, 0);
         cursor += sub.get(r.id) + 28;
+      }
+      for (const [id, p] of pos) {
+        const nd = byId.get(id);
+        if (nd) { p.x += nd.dx || 0; p.top += nd.dy || 0; }
       }
       return pos;
     }
@@ -3534,10 +3542,16 @@
         f.addEventListener("click", (ev) => { ev.stopPropagation(); nd.collapsed = !nd.collapsed; saveNow(); render(); });
         d.append(f);
       }
-      d.addEventListener("click", (ev) => {
-        ev.stopPropagation();
+      d.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0) return;
+        if (ev.target.closest(".mm-fold")) return;
         if (editingId === nd.id) return;
-        if (ev.ctrlKey || ev.metaKey) toggleSel(nd.id); else select(nd.id);
+        if (ev.ctrlKey || ev.metaKey) { toggleSel(nd.id); return; }
+        if (spaceHeld) return;
+        if (!selSet.has(nd.id)) select(nd.id);
+        else { selId = nd.id; updateChrome(); }
+        nodeDrag = { id: nd.id, pointerId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false };
+        try { el.canvas.setPointerCapture(ev.pointerId); } catch (err) {}
       });
       d.addEventListener("dblclick", (ev) => {
         ev.stopPropagation();
@@ -3713,7 +3727,7 @@
         grew = false;
         for (const x of m.nodes) if (x.parent && kill.has(x.parent) && !kill.has(x.id)) { kill.add(x.id); grew = true; }
       }
-      return m.nodes.filter((x) => kill.has(x.id)).map((x) => ({ id: x.id, parent: x.parent, text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null }));
+      return m.nodes.filter((x) => kill.has(x.id)).map((x) => ({ id: x.id, parent: x.parent, text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null, dx: x.dx || 0, dy: x.dy || 0 }));
     }
 
     function collectSelSub(m) {
@@ -3763,7 +3777,8 @@
       const nodes = clip.map((x) => ({
         id: idmap.get(x.id),
         parent: x.parent && idmap.has(x.parent) ? idmap.get(x.parent) : (parent ? parent.id : null),
-        text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null
+        text: x.text, collapsed: !!x.collapsed, noteId: x.noteId || null,
+        dx: x.dx || 0, dy: x.dy || 0
       }));
       if (parent) parent.collapsed = false;
       m.nodes.push(...nodes);
@@ -3920,6 +3935,15 @@
       startEdit(m.nodes[0].id);
     }
 
+    function tidyLayout() {
+      const m = cur(); if (!m) return;
+      if (!m.nodes.some((n) => n.dx || n.dy)) { setStatus("已是自动布局"); return; }
+      pushUndo();
+      for (const n of m.nodes) { n.dx = 0; n.dy = 0; }
+      render(); saveNow();
+      setStatus("已恢复自动布局");
+    }
+
     /* ---------- 导入 / 导出 ---------- */
     function doExport() {
       const m = cur(); if (!m) return;
@@ -3945,8 +3969,8 @@
           const idmap = new Map();
           const nodes = src.nodes.filter((n) => n && n.id && typeof n.text === "string").map((n) => {
             const ni = nid(); idmap.set(n.id, ni);
-            return { id: ni, parent: n.parent, text: n.text, collapsed: !!n.collapsed, noteId: n.noteId ? String(n.noteId) : null, _old: n.id };
-          }).map((n) => ({ id: n.id, parent: n.parent && idmap.has(n.parent) ? idmap.get(n.parent) : null, text: n.text, collapsed: n.collapsed, noteId: n.noteId }));
+            return { id: ni, parent: n.parent, text: n.text, collapsed: !!n.collapsed, noteId: n.noteId ? String(n.noteId) : null, _old: n.id, dx: Number.isFinite(+n.dx) ? +n.dx : 0, dy: Number.isFinite(+n.dy) ? +n.dy : 0 };
+          }).map((n) => ({ id: n.id, parent: n.parent && idmap.has(n.parent) ? idmap.get(n.parent) : null, text: n.text, collapsed: n.collapsed, noteId: n.noteId, dx: n.dx, dy: n.dy }));
           if (!nodes.length) throw new Error("empty");
           const m = { id: mid(), name: (src.name || "导入的导图") + " · 导入", created: Date.now(), updated: Date.now(), nodes, view: null };
           db.list.push(m); db.current = m.id; setSel(null); undoStack = []; redoStack = [];
@@ -3976,9 +4000,8 @@
 
     el.canvas.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.button !== 1) return;
-      if (e.target.closest(".mm-node") || e.target.closest(".mm-empty") || e.target.closest(".mm-fold")) return;
 
-      // 中键 或 空格+拖 → 平移；左键拖 → 框选
+      // 中键 或 空格+拖 → 平移；左键拖 → 框选 / 拖节点挪位
       if (e.button === 1 || (e.button === 0 && spaceHeld)) {
         drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, id: e.pointerId, moved: false };
         el.canvas.classList.add("dragging");
@@ -3987,6 +4010,7 @@
         return;
       }
       if (e.button !== 0) return;
+      if (e.target.closest(".mm-node") || e.target.closest(".mm-empty") || e.target.closest(".mm-fold")) return;
 
       const r = el.canvas.getBoundingClientRect();
       boxSel = { id: e.pointerId, x0: e.clientX - r.left, y0: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top,
@@ -3996,6 +4020,38 @@
       try { el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
     el.canvas.addEventListener("pointermove", (e) => {
+      if (nodeDrag && e.pointerId === nodeDrag.pointerId) {
+        const ddx = e.clientX - nodeDrag.sx, ddy = e.clientY - nodeDrag.sy;
+        if (!nodeDrag.moved) {
+          if (Math.abs(ddx) + Math.abs(ddy) <= 3) return;
+          const m0 = cur(); if (!m0) { nodeDrag = null; return; }
+          const ids = new Set();
+          for (const sid of selSet) for (const x of subtreeOf(m0, sid)) ids.add(x.id);
+          nodeDrag.ids = [...ids];
+          nodeDrag.start = new Map();
+          nodeDrag.minX = Infinity; nodeDrag.minY = Infinity;
+          for (const id of nodeDrag.ids) {
+            const nd0 = m0.nodes.find((n) => n.id === id); if (!nd0) continue;
+            nodeDrag.start.set(id, { dx: nd0.dx || 0, dy: nd0.dy || 0 });
+            const pp = lastPos.get(id);
+            if (pp) { nodeDrag.minX = Math.min(nodeDrag.minX, pp.x); nodeDrag.minY = Math.min(nodeDrag.minY, pp.top); }
+          }
+          if (!isFinite(nodeDrag.minX)) { nodeDrag.minX = 0; nodeDrag.minY = 0; }
+          pushUndo();
+          nodeDrag.moved = true;
+        }
+        const m1 = cur(); if (!m1) return;
+        let wx = Math.round(ddx / view.k), wy = Math.round(ddy / view.k);
+        wx = Math.max(wx, -nodeDrag.minX); wy = Math.max(wy, -nodeDrag.minY);
+        for (const id of nodeDrag.ids) {
+          const nd0 = m1.nodes.find((n) => n.id === id); if (!nd0) continue;
+          const st = nodeDrag.start.get(id); if (!st) continue;
+          nd0.dx = st.dx + wx; nd0.dy = st.dy + wy;
+        }
+        render();
+        setStatus("移动中… " + nodeDrag.ids.length + " 个节点");
+        return;
+      }
       if (drag && e.pointerId === drag.id) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
@@ -4016,6 +4072,11 @@
       }
     });
     const endDrag = (e) => {
+      if (nodeDrag && e.pointerId === nodeDrag.pointerId) {
+        const ndg = nodeDrag; nodeDrag = null;
+        if (ndg.moved) { saveNow(); setStatus("已移动 " + ndg.ids.length + " 个节点 · Ctrl+Z 撤销"); }
+        return;
+      }
       if (drag) {
         const moved = drag.moved; drag = null;
         el.canvas.classList.remove("dragging");
@@ -4049,7 +4110,7 @@
       }
     };
     el.canvas.addEventListener("pointerup", endDrag);
-    el.canvas.addEventListener("pointercancel", () => { drag = null; boxSel = null; el.canvas.classList.remove("dragging"); if (marquee) marquee.hidden = true; });
+    el.canvas.addEventListener("pointercancel", () => { nodeDrag = null; drag = null; boxSel = null; el.canvas.classList.remove("dragging"); if (marquee) marquee.hidden = true; });
 
     /* 底部横向刻度滚动条 */
     el.scrollh.addEventListener("pointerdown", (e) => {
@@ -4079,6 +4140,7 @@
     $("#mmZoomIn").addEventListener("click", () => zoomBy(1.15));
     $("#mmZoomOut").addEventListener("click", () => zoomBy(1 / 1.15));
     $("#mmFit").addEventListener("click", () => fit());
+    $("#mmTidy").addEventListener("click", tidyLayout);
     $("#mmExport").addEventListener("click", doExport);
     $("#mmImport").addEventListener("click", () => el.file.click());
     el.file.addEventListener("change", doImport);
